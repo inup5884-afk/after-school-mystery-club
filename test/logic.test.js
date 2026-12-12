@@ -23,3 +23,30 @@ test('未体験の真相を優先し、全三十種類を三周で遊べる',()=
  }
  for(let c=0;c<10;c++)assert.ok(cases[c].variants[chooseTruth(c,album)]);
 });
+
+const fs=require('node:fs');
+const {sequenceFor,deal}=require('../deduction.js');
+test('前半と後半の時系列パズルの段階と候補数が正しい',()=>{
+ for(let c=0;c<cases.length;c++)for(let v=0;v<3;v++){
+  const row=sequenceFor(c,v);
+  if(c<5){assert.equal(row,undefined);continue}
+  assert.equal(row.length,c<8?5:6);
+  assert.equal(new Set(row).size,row.length);
+  const order=deal(row.length);
+  assert.deepEqual(order.sort().map(id=>row[id]),row);
+ }
+});
+test('各事件の挿絵、手がかり、検証、和解の場面がそろう',()=>{
+ cases.forEach((c,i)=>{
+  for(const img of ['key'+Math.floor(i/2),i>=3?'field'+Math.floor((i-3)/4):['music','library','mirror'][i]]){
+   assert.ok(fs.existsSync(require.resolve('../assets/'+img+'.jpg')));
+  }
+  assert.ok(c.goal&&c.mainQuestion);
+  assert.ok(c.lines.some(l=>l[2]));
+  for(const v of c.variants){
+   assert.equal(v.probe.length,5);
+   assert.equal(v.before.length,3);assert.equal(v.reaction.length,3);
+   assert.ok(v.epilogue.length>=3);
+  }
+ });
+});

@@ -1,16 +1,20 @@
 "use strict";
 const $=s=>document.querySelector(s), app=$('#app'), scene=$('#scene'), pop=$('#pop');
-const cast=['ソル','セレナ','エトワール','ミシェル','アイリス','ノワール','レオ','ミオ','ルオ','フィオナ'];
-const ep=['誰もいない音楽室','図書室の黒い手紙','鏡の中のもう一人'], pics=['music','library','mirror'];
+const cast=['ソル','セレナ','エトワール','ミシェル','アイリス','ノワール','レオ','ミオ','ルオ','フィオナ','レン','リオ','シオン','アルカ','スミレ'];
+const ep=['誰もいない音楽室','図書室の黒い手紙','鏡の中のもう一人','呪われた文化祭','消えた優勝トロフィー','未来を告げる時計','消えた生徒会の記録','誰にも言えない秘密','八枚目の足あと','七不思議の最後の謎'], pics=['music','library','mirror','loc0','loc1','loc2','loc3','loc3','library','room'];
 const icons={paw:'<g fill="currentColor" stroke="none"><ellipse cx="3.4" cy="10" rx="2.2" ry="3.1"/><ellipse cx="9" cy="6" rx="2.3" ry="3.1"/><ellipse cx="15" cy="6" rx="2.3" ry="3.1"/><ellipse cx="20.6" cy="10" rx="2.2" ry="3.1"/><path d="M4 17Q12 4 20 17C24 25 14 21 12 21S0 25 4 17Z"/></g>',lens:'<circle cx="14" cy="9.5" r="7.5"/><path d="m9 15-7 7m5-6 2 2M11 7q1-2 4-2"/>',book:'<path d="M2 4q6-2 10 1 4-3 10-1v16q-6-2-10 1-4-3-10-1ZM12 5v16"/>',play:'<path d="M6 3 20 12 6 21Z"/>',heart:'<path d="M12 21Q-1 12 3 6 7 1 12 7 17 1 21 6 25 12 12 21Z"/>',home:'<path d="m2 11 10-9 10 9M5 9v12h14V9M10 20v-7h4v7"/>',menu:'<path d="M3 5h18M3 12h18M3 19h18"/>',sound:'<path d="M4 9h4l5-5v16l-5-5H4ZM17 8q4 4 0 8M20 5q6 7 0 14"/>',mute:'<path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6"/>'};
 const icon=k=>k?`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24">${icons[k]}</svg>`:'';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const face=n=>n<2?`<span class="face lead ${n?'left':''}" aria-hidden="true"></span>`:`<span class="face" aria-hidden="true" style="background-position:${[,,50,75,100,0,25,0,25,100][n]}% ${[5,6,9].includes(n)?100:0}%"></span>`;
+const face=n=>n===14?'<span class="face lead left sumire"></span>':n>=10?`<span class="face newer" style="background-position:${(n-10)%3*50}% ${n<13?0:100}%"></span>`:n<2?`<span class="face lead ${n?'left':''}" aria-hidden="true"></span>`:`<span class="face" aria-hidden="true" style="background-position:${[,,50,75,100,0,25,0,25,100][n]}% ${[5,6,9].includes(n)?100:0}%"></span>`;
 const bt=(a,t,ic='',cl='btn',off=false)=>`<button type="button" class="${cl}" data-act="${a}" ${off?'disabled':''}>${icon(ic)}${t}</button>`;
 const gold=(a,t,i,d)=>bt(a,t,i,'btn gold',d), chip=(a,t,i)=>bt(a,t,i,'chip');
 const dots=()=>Array.from({length:18},(_,i)=>`<i class="glow" style="left:${(i*13)%96}%;top:${(i*87)%97}%;animation-delay:-${i*1.32}s"></i>`).join('');
 function draw(pic,body,css='dusk'){
- scene.innerHTML='';scene.style.backgroundImage=`url(assets/${pic}.jpg)`; scene.className=css;
+ scene.innerHTML='';
+ const track=!g||['prologue','first','founding','hub'].includes(g.stage)?'sunset':g.stage==='battle'&&g.heard?'friends':['battle','reason'].includes(g.stage)?'trial':g.stage==='end'&&g.end==='BAD'?'mystery':['end','after','final'].includes(g.stage)?'friends':'mystery';
+ orchestra.score(track);
+ if(pic?.startsWith('loc')){const i=Number(pic.slice(3));scene.innerHTML='<div class="env" style="background-image:url(assets/env'+(i<4?1:2)+'.jpg);background-position:'+(i%2*100)+'% '+(Math.floor(i%4/2)*100)+'%"></div>';pic='room'}
+ scene.style.backgroundImage=`url(assets/${pic}.jpg)`; scene.className=css;
  app.innerHTML=body; window.scrollTo(0,0);
 }
 function modal(title,body){
@@ -19,15 +23,17 @@ function modal(title,body){
 }
 let toastTimer;
 function toast(t){let el=$('#alert');el.textContent=t;el.className='show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',3100)}
-let sound=false,audio;
-function tone(notes=[587,880]){
- if(!sound||!window.AudioContext)return;
- try{audio??=new AudioContext();audio.resume();notes.forEach((hz,k)=>{
-  const a=audio.createOscillator(),vol=audio.createGain(),start=audio.currentTime+.22*k;
-  a.frequency.value=hz;vol.gain.setValueAtTime(.001,start);vol.gain.exponentialRampToValueAtTime(.068,start+.018);vol.gain.exponentialRampToValueAtTime(.001,start+.9);a.connect(vol);vol.connect(audio.destination);a.start(start);a.stop(start+.95);
- })}catch{}
+const tone=notes=>orchestra.phrase(notes||[587,880]);
+const soundButton=()=>chip('sound','音量',orchestra.levels.some(n=>n>0)?'sound':'mute');
+function mixer(){
+ const names=['BGM','効果音'];
+ modal('サウンド設定',orchestra.levels.map((v,i)=>`<label class="slider">${names[i]}<input type="range" data-volume="${i?'se':'bgm'}" value="${Math.round(v*100)}" min="0" max="100"><output>${Math.round(v*100)}%</output></label>`).join('')+`<p class="dim">最初の操作から音が流れます。設定はこのブラウザに保存します。</p><div class="actions">${bt('quiet','すべて消音')}${gold('close','決定')}</div>`);
 }
-const soundButton=()=>chip('sound',sound?'音あり':'消音',sound?'sound':'mute');
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.dataset.volume){orchestra.volume(el.dataset.volume,Number(el.value)/100);el.nextElementSibling.textContent=el.value+'%'}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.volume==='se')orchestra.cue('clue')});
 let g=null,slot=-1,draft={lead:0,name:''},view='',pending=null;
 const key=n=>'afterschool.mystery.v1.'+n, slots=[0,1,2];
 function read(i){
@@ -40,11 +46,11 @@ function save(){
 function title(){
  view='title';g=null;slot=-1;
  const resume=slots.some(n=>read(n)&&!read(n).error);
- draw('cover',`${dots()}<div class="titletools">${soundButton()}${chip('help','遊び方','book')}</div>
+ draw('titleFinal',`${dots()}<div class="titletools">${soundButton()}${chip('help','遊び方','book')}</div>
  <div class="homebox arrive"><div><h1 class="logo">${icon('paw')}放課後<span>ミステリー</span>クラブ${icon('lens')}</h1>
  <div class="en">After School Mystery Club</div><p class="tag">謎を解くたび、仲間が増える。</p></div>
  <div class="start">${resume?gold('load','つづきから','book')+bt('new','はじめから','paw'):gold('new','はじめから','paw')+bt('load','つづきから','book','btn',true)}</div></div>
- <div class="colophon">全３話　◆　テストプレイ版　1.0</div>`,'home');
+ <div class="colophon">全10話　◆　テストプレイ版　1.1</div>`,'home');
 }
 function profile(){
  view='profile';
@@ -55,7 +61,7 @@ function profile(){
  <div class="actions">${bt('title','戻る')}<button class="btn gold" type="submit">${icon('book')}保存先を選ぶ</button></div>
  </form>`);
 }
-function locationText(r){return r.stage==='prologue'?'序章　クラブ結成':r.stage==='final'?'終章　放課後の部室':r.stage==='hub'?'部室　次は第'+(r.c+1)+'話':`第${r.c+1}話　${ep[r.c]}`}
+function locationText(r){return ['prologue','first'].includes(r.stage)?'序章　クラブ結成':r.stage==='final'?'終章　放課後の部室':r.stage==='hub'?'部室　次は第'+(r.c+1)+'話':`第${r.c+1}話　${ep[r.c]}`}
 function showSlots(newGame){
  modal(newGame?'保存先を選ぶ':'つづきから',`<div class="list">${slots.map(i=>{
  const r=read(i);
@@ -76,42 +82,64 @@ function common(action,i){
  switch(action){
  case 'title':pop.close();title();break;
  case 'help':modal('遊び方',`<div class="note"><b>１　主人公を選ぶ</b><p>あなたの名前で部員手帳を作ります。物語の中ではソルとセレナが、お互いを元の名前で呼びます。</p><br><b>２　調査と証言対決</b><p>光る印と人物を調べ、手帳で証言と証拠を比べよう。対決では、証拠を示すか、相手の気持ちを考えて話を聞きます。</p><br><b>３　推理と仲間</b><p>関わった人物、仕掛け、動機を推理します。話を最後まで聞くと、部員に誘う機会が生まれます。別の周では手がかりも変わります。</p><br><p>クリック・タップで操作。会話中は Enter キーでも進めます。画面を進めるたびに自動保存します。</p></div>`);break;
- case 'sound':sound=!sound;document.querySelectorAll('[data-act="sound"]').forEach(el=>el.outerHTML=soundButton());tone([523,659,784]);break;
+ case 'sound':mixer();break;
+ case 'quiet':orchestra.volume('bgm',0);orchestra.volume('se',0);mixer();break;
  case 'new':draft={lead:0,name:''};profile();break;
  case 'lead':draft.name=$('#name').value;draft.lead=i;profile();break;
  case 'load':showSlots(false);break;
  case 'choose':showSlots(true);break;
  case 'create':case 'overwrite':create(i,action==='overwrite');break;
- case 'resume':{const r=read(i);if(!r||r.error)return;slot=i;g=r;pop.close();render();break}
- case 'close':pop.close();break;
+ case 'resume':{const r=read(i);if(!r||r.error)return;slot=i;g=r;pop.close();if(g.stage==='final'&&g.results.length<10){g.c=g.results.length;g.stage='hub'}if(g.stage==='intro'&&g.page>=intro().length)g.page=0;render();break}
+ case 'close':pop.close();document.querySelectorAll('[data-act=sound]').forEach(el=>el.outerHTML=soundButton());break;
  default:return false;
  }return true;
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-act]');if(!el||el.disabled)return;
  const [action,id]=el.dataset.act.split(':'),i=Number(id);
+ orchestra.cue(['next','further','claim'].includes(action)?'paper':'click');
  if(!common(action,i)&&g)act(action,i);
 })
 
 function prologue(){
- const a=g.lead,b=1-a;
- return [[null,'放課後。使われていない教室の扉に、肉球の封ろうを押した一通の手紙が挟まっていた。'],
- [a,a?'「この部屋で、ひとりでに椅子が増えます」。……ねえソル、開けてみようよ。':'「この部屋で、ひとりでに椅子が増えます」。セレナ、中から何か聞こえる。'],
- [null,'ガタン。椅子が床を引っかいた。扉を開けると、机には温かいカップが二つ。誰もいない。'],
- [b,b?'あれ？　片方のカップ、わたしが先生に貸したやつだ。':'窓ガラスに映ってる。扉の陰に、まだ誰かいるよ。'],
- [null,'扉の陰から先生が照れくさそうに出てきた。「二人とも、別々にここを部室にしたいって言いに来たからね」'],
- [1,'同じこと考えてたんだ。ソル、わたしと一緒に、みんなの謎を集めてみない？'],
- [0,'じゃあ、部の名前はミステリークラブ。……その手紙、最初の事件として取っておこう。']];
+ return [[null,'放課後。空き教室の扉に、赤い肉球の封ろうを押した手紙が挟まっていた。宛名はソルとセレナ。'],
+ [g.lead,'「七つ目の不思議。ひとりで来ると、椅子がもう一脚増える部屋」。……誰がこんな手紙を？'],
+ [null,'ドアの向こうで、重いものが床をこすった。','ガタンッ！'],
+ [1,'ひゃっ！　……ソル、今、耳がぴんってなったよ。'],
+ [0,'そっちだって。……開けるよ。いち、にの……'],
+ [null,'昨日は一脚だった窓際の椅子が二脚に増えている。机には湯気の立つカップが二つ。窓の鍵は内側からかかっていた。','増えてる!?'],
+ [1,'あれ、あのカップ……昨日、先生に貸したやつだ。まだ湯気が出てる。'],
+ [0,'僕らは廊下でずっと話してた。誰も出ていない。窓ガラスに、ドアの陰からのぞく上履きが映ってる。'],
+ [1,'わかったかも。椅子を運んだのはどこにいる？']];
+}
+function firstQuiz(){
+ draw('room',header('序章　ふたりの推理')+`<section class="paper panel"><div class="over">FIRST CLUE</div><h2>椅子を運んだ人は、どこに？</h2><p class="note">廊下に人影はなく、窓は内鍵付き。ガラスには上履きが映っている。</p><br><div class="list">${['窓から外へ出た','開けたドアの陰にいる','廊下に逃げた'].map((t,i)=>bt('first:'+i,t,'lens','item')).join('')}</div></section>`);
+}
+function founding(){return [[null,'「見つかったか」。扉の陰から先生が、三つ目のカップを持って出てきた。'],[0,'二脚とも、僕らのために？'],[null,'「二人とも別々に、放課後に謎を調べる場所がほしいって言いに来たろう？　七つ目の不思議は、二人で続きを考えてごらん」'],[1,'わたし、謎を解くのは好きだけど、誰かに聞いてもらえたの、初めてだよ。'],[0,'じゃあ明日からは、一番に僕に聞かせてよ。名前は……ミステリークラブで、どう？'],[14,'ふふ。偶然通りかかったら、もう部ができてる！　写真係のスミレです。二人の最初の記念写真、撮っていい？'],[1,'もちろん！　スミレ、これからも写真のことで頼っていいかな？'],[null,'並べた二つのカップが、ちん、と鳴った。最初の手紙は部員手帳の一ページ目に挟んだ。','クラブ結成！']]}
+function reactionText(fx){
+ if(!fx)return '';
+ const gentle=/結成|入部|ありがとう|解決|解明|一緒/.test(fx);
+ orchestra.cue(gentle?'join':fx.includes('ポーン')?'piano':'shock');
+ return `<div class="impact ${gentle?'happy':''}" aria-live="polite"><strong>${fx}</strong><div>${[1,0].map(i=>`<span class="mini" style="--px:${(i===1?22.6:77.4)+(gentle?-10.6:0)}%"></span>`).join('')}</div></div>`;
 }
 function header(t){return `<div class="top"><span class="label">${icon('paw')}${t}</span><div class="row">${chip('book','手帳','book')}${chip('menu','メニュー','menu')}</div></div>`}
 function story(lines,pic,t){
- const [id,line]=lines[g.page];
- draw(pic,header(t)+`<div class="novel"><div class="spread"><span>${g.page+1} / ${lines.length}</span><div class="row">${chip('log','会話履歴')}${chip('skip','スキップ')}</div></div>
- <button class="line paper arrive" data-act="next">${id==null?'':face(id)}<span><b>${id==null?'放課後':cast[id]}</b>${line}</span><span class="advance">◆</span></button></div>`,'');
+ const [id,line,fx]=lines[g.page],last=g.page===lines.length-1;
+ const skip=g.stage==='prologue'?'推理へ':g.stage==='intro'?'依頼を確認':'場面を送る';
+ draw(pic,header(t)+reactionText(fx)+`<div class="novel"><div class="spread"><span>${g.page+1} / ${lines.length}</span><div class="row">${chip('log','会話履歴')}${chip('skip',skip)}</div></div>
+ <button class="line paper arrive" data-act="next">${id==null?'':face(id)}<span><b>${id==null?'放課後':cast[id]}</b>${line}</span><span class="advance">${last?'次へ':'▼'}</span></button></div>`,'');
+}
+function forward(){
+ switch(g.stage){
+ case 'prologue':return commit({stage:'first',page:0});
+ case 'founding':return commit({stage:'hub',page:0});
+ case 'intro':return commit({stage:'brief',page:0});
+ case 'after':return invitePrompt();
+ }
 }
 function render(){
  view='play';
- if(g.stage==='prologue')story(prologue(),g.page<3?'cover':'room','序章　小さな謎');
+ if(g.stage==='prologue')story(prologue(),g.page<2?'titleFinal':'room','序章　小さな謎');
  else gameView();
 }
 function commit(changes={}){$('#alert').className='';Object.assign(g,changes);save();pop.close();render()}
@@ -121,31 +149,32 @@ function act(a,i){
  case 'manual':pop.close();if(save())toast('保存しました');break;
  case 'backhome':pop.close();if(save())title();break;
  case 'log':modal('会話履歴',getLines().slice(0,g.page+1).map(([id,l])=>`<p class="note"><b class="wine">${cast[id]||'放課後'}</b>　${l}</p><br>`).join(''));break;
- case 'skip':case 'next':if(a==='next'&&g.page<getLines().length-1)commit({page:g.page+1});else commit({stage:g.stage==='prologue'?'hub':'explore',page:0});break;
+ case 'skip':case 'next':if(a==='next'&&g.page<getLines().length-1)commit({page:g.page+1});else forward();break;
  default:gameAct(a,i);
  }
 }
-function getLines(){return g.stage==='prologue'?prologue():intro()}
+function getLines(){return g.stage==='prologue'?prologue():g.stage==='founding'?founding():g.stage==='after'?afterLines():intro()}
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.repeat&&!pop.open&&document.activeElement===document.body&&$('[data-act=next]')){e.preventDefault();act('next')}
 });
 title();
 
-const current=()=>cases[g.c], variant=()=>current().variants[g.v],anchor=()=>g.c+2;
-const skills=['観察','聞き取り','音の分析','記録の照合','矛盾の整理'];
-const tiers=['机を寄せた小さな部室。カップはまだ二つ。','エトワールたちが持ち寄った調査ノートが机に広がる。','本棚と調査ボードが増えた。壁にはこれまでの事件の記録。','写真を飾った部室。もう机一つでは足りない。'];
-const stageNote=()=>tiers[g.members.length-2].replace('エトワールたちが',cast[g.members[2]]+'が');
-const members=()=>g.members.slice().sort((a,b)=>a===1?-1:b===1?1:a-b).map(n=>bt('chat:'+n,face(n)+`<span>${cast[n]}</span>`,'','person')).join('');
+const current=()=>cases[g.c], variant=()=>current().variants[g.v],anchor=()=>current().ids[0];
+const skills=['観察','聞き取り','音の分析','記録の照合','矛盾の整理','聞き込み','現場検証','直感','状況整理','心情理解','機器の検証','足跡の確認','記録照会','実験'];
+function castFor(c){return c===4?[6,11]:c===5?[10,13]:[cases[c].ids[0]]}
+function members(){return [...g.members].sort((a,b)=>a===1?-1:b===1?1:a-b).map(n=>bt('chat:'+n,face(n)+`<span>${cast[n]}</span>`,'','person')).join('')}
 function hub(final=false){
- const guests=g.results.filter(r=>!g.members.includes(r.c+2)&&g.results.length>r.c+1);
- const ending=['部室の扉に、三通の手紙が届いた。「今度は話を聞いてくれる？」二人で一通ずつ、返事を書く。','新しい仲間が自分の椅子を引き寄せた。二人きりだった机に、もう一冊の手帳が開く。','笑い声が廊下まで響く。扉を開けたソルが、机をもう一つ借りてこようと言った。','セルフタイマーが鳴る寸前、セレナが叫んだ。「ソルも早く！」あの日は二つだったカップの向こうに、五つの笑顔が並んだ。'];
- const photo=final&&g.members.length===5;
- const board=g.members.length>2?'<aside class="board">'+g.results.map((r,i)=>'<img alt="" src="assets/'+pics[r.c]+'.jpg" style="rotate:'+(i%2?-6:4)+'deg">').join('')+'</aside>':'';
- draw('room',board+header(final?'終章　記念の一枚':'ミステリークラブ')+dots()+`<section class="club arrive"><div class="kicker">${g.round} 周目　／　部員 ${g.members.length} 人</div>
+ const guests=g.results.filter(r=>!g.members.includes(cases[r.c].ids[0])&&(g.results.length>r.c+1||final));
+ const count=g.members.length;
+ const note=count===2?'机を寄せた小さな部室。カップはまだ二つ。':count<4?'机の上に調査ノートが一冊増えた。':count<8?'調査ボードに、みんなの集めた手がかりが並ぶ。':'お菓子にソファ、壁一面の思い出。机を寄せて、次の謎を待とう。';
+ const ending=count<4?'扉の向こうで、ためらいがちに床が鳴る。二人は黙って、椅子を一つ空けた。':count<10?'「もう一脚、借りてこようよ」あの日と同じ音に、今度はみんなが笑い出した。':'「ソルも早く！」セルフタイマーの前でセレナが手を振る。あの日の二脚を囲むのは、'+count+'人の仲間と、これから誰かが座る一脚。';
+ const photo=[2,3,4].every(n=>g.members.includes(n));
+ const board=g.members.length>2?'<aside class="board">'+g.results.slice(0,3).map((r,i)=>'<img alt="" src="assets/'+pics[r.c]+'.jpg" style="rotate:'+(i%2?-6:4)+'deg">').join('')+'</aside>':'';
+ draw(count>=8?'loc7':'room',board+header(final?'終章　記念の一枚':'ミステリークラブ')+dots()+`<section class="club arrive ${count>5?'many':''}"><div class="kicker">${g.round} 周目　／　部員 ${count} 人</div>
  <h2>${final?'放課後は、ここで。':`<small>第 ${g.c+1} 話</small>${ep[g.c]}`}</h2>
- <p>${final?ending[g.members.length-2]:stageNote()}</p>
- <div class="people">${members()}</div><p class="hint">部員を選ぶと会話できます</p>${photo?gold("photo","集合写真を見る","paw"):""}
- ${guests.map(r=>chip('recover:'+r.c,'届いた手紙　'+cast[r.c+2],'heart')).join(' ')}
+ <p>${final?ending:note}</p>
+ <div class="people">${members()}</div><p class="hint">部員を選ぶと会話できます</p>
+ <div class="campus">${chip('sumire','学園の友人　スミレ','heart')}</div>${photo?chip('photo','最初の５人の写真','paw'):''}${guests.length?chip('letters','届いた手紙　'+guests.length+'通','heart'):''}
  <div class="actions">${final?bt('album','事件図鑑','book')+gold('loop','次の周へ','paw'):gold('depart','調査に出る','lens')}</div></section>`,'clubbg');
 }
 function depart(){
@@ -161,38 +190,67 @@ function begin(partner,retry=false){
 }
 function intro(){
  const lines=[...current().lines];
- if(g.c===1&&g.members.includes(2))lines.push([0,'エトワール、今日は君にも聞きたい。部員どうしでも、隠しごとはあるよね。']);
- lines.push([g.lead,g.lead?'まず三人の話を聞いてみよう。言いたくないことがあるのかもしれない。':'現場の三か所を調べよう。話を聞くときは、見たことと想像を分けて考えるんだ。']);
+ if(g.c===1&&g.members.includes(2))lines.push([0,'エトワール、今日は君にも聞きたい。部員同士でも、隠しごとはあるよね。']);
+ if(g.c===9&&g.members.length>2)lines.unshift(...g.members.slice(2).map(n=>[n,closing[n]]));
  return lines;
+}
+const closing=['','','あの夕方と同じ音。椅子の脚が床をこすったんだ。','古い記録の余白、八つの印を集める場所がある。','印は八つ、怪談は七つ。余る一つを見落とさないで。','みんな、扉の向こうで待ってるよ。','机に隠れた跡も見た。あの日、ここにあったのは二脚だけだ。','勝負はおあずけ。今日だけは、そっちの探偵の味方だよ。','最後の一行、一緒に読もう。','誰かが部屋に入ってくるのを、ずっと待っていたんだね。','廊下側にも音が届く。中にいた人からの合図だったのかもな。','椅子を運ぶなら任せて！','許可は取った。今日は最終下校まで、この部屋が使えるよ。','封ろうの左右、現物を並べたら一目でわかるよ。'];
+function brief(){
+ const c=current();
+ draw(pics[g.c],header('第'+(g.c+1)+'話　依頼')+`<section class="panel paper arrive"><div class="over">CASE ${String(g.c+1).padStart(2,'0')}　／　調査の目的</div><h2>${ep[g.c]}</h2><p class="leadline">${c.goal}</p><h3 class="wine">${c.mainQuestion}</h3><p class="note">現場の３か所を調べ、${c.ids.map(n=>cast[n]).join('、')}から話を聞こう。</p><div class="actions">${bt('againIntro','導入を読み直す')}${gold('investigate','調査を始める','lens')}</div></section>`);
+}
+function artwork(n){
+ if(n>=10)return `background-image:url(assets/more.jpg);background-position:${(n-10)%3*50}% ${n>=13?100:0}%;background-size:300% 200%`;
+ const lookup={2:[0,0],8:[0,1],7:[0,2],3:[1,0],5:[1,2],4:[2,0],6:[2,1],9:[2,2]};
+ const [x,y]=g.c<3&&current().ids.includes(n)?[g.c,current().ids.indexOf(n)]:lookup[n];
+ return `background-image:url(assets/panel${x}.jpg);background-position:${y*50}% center;background-size:301% 100%`
+}
+function witness(){
+ const cs=current(),v=variant(),i=g.witness,n=cs.ids[i],step=g.step;
+ const line=[v.before[i],v.say[i],v.reaction[i]][step];
+ draw(pics[g.c],header('聞き込み　'+cast[n])+`<section class="interview">
+ <div class="portrait ${n>=10?'sq':''}" style="${artwork(n)}"></div><div class="answerbox">
+ <div class="request">${cs.mainQuestion}</div>
+ <div class="paper arrive"><div class="over">${step===0?'聞き込み':step===1?'証　言':'気づいたこと'}　／　${step+1} of 3</div><h2>${step===2?face(g.lead)+' '+cast[g.lead]:cast[n]}</h2><p class="leadline">${line}</p>
+ <div class="actions">${step>0?chip('stepBack','戻る'):''}${gold('further',step===2?'手帳に記録':'話を進める',step===2?'book':'play')}</div></div>
+ </div></section>`);
+}
+function probe(){
+ const v=variant(),p=v.probe;
+ draw(pics[g.c],header('現場検証')+`<section class="panel paper arrive"><div class="over">手がかりをつなぐ</div><h2>${p[0]}</h2><br><div class="list">${g.orders[0].map(i=>bt('probe:'+i,p[1+i],'lens','item')).join('')}</div><div class="actions">${bt('investigate','現場に戻る')}${gold('book','証拠と証言を読む','book')}</div></section>`);
+}
+function compare(){
+ const v=variant();draw(pics[g.c],header('対決の前に')+`<section class="panel paper arrive"><div class="over">検証成功</div><h2>つながった！</h2><p class="leadline">${v.probe[4]}</p><div class="item">${face(anchor())}<span><b>${cast[anchor()]}の証言</b>「${v.say[0]}」</span></div><p class="note">証拠と食い違う部分を探そう。なぜ、こう話したんだろう？</p><div class="actions">${bt('book','手帳を開く')}${gold('duel','証言対決へ')}</div></section>`);
 }
 function investigate(){
  const cs=current(),count=g.got.length+g.asked.length,finish=count===6;
- draw(pics[g.c],header(`第${g.c+1}話　現場調査`)+`<section class="search case${g.c}" style="--place:url(assets/${pics[g.c]}.jpg)"><div class="task">${ep[g.c]}　<span class="count">${count} / 6</span></div>
+ draw(pics[g.c],header(`第${g.c+1}話　現場調査`)+`<section class="search case${g.c}" style="--place:${placeStyle(g.c)}"><div class="task">${cs.mainQuestion}　<span class="count">${count} / 6</span></div>
  ${cs.places.map(([t,x,y],i)=>bt('find:'+i,(g.got.includes(i)?'✓ ':'')+t,'lens','spot s'+i+(g.got.includes(i)?' found':''))).join('')}
  </section><footer class="console"><div class="people">${cs.ids.map((n,i)=>bt('ask:'+i,face(n)+`<span>${g.asked.includes(i)?'✓ ':''}${cast[n]}</span>`,'','person')).join('')}</div>
- <div class="center"><p class="hint">${finish?'証言と証拠がそろった！':'現場３か所と、３人を調べよう'}</p>
- <div class="actions">${g.partner>=2?chip('assist',cast[g.partner]+'に相談','heart'):''}${gold('battle','証言対決へ','play',!finish)}</div></div></footer>`,'field');
+ <div class="center"><p class="hint">${finish?'証拠と証言がそろった。検証しよう！':'現場３か所と、３人を調べよう'}</p>
+ <div class="actions">${g.partner>=2?chip('assist',cast[g.partner]+'に相談','heart'):chip('sumireHint','写真を比べる','lens')}${gold('battle','手がかりを検証','play',!finish)}</div></div></footer>`,'field');
  cs.places.forEach(([,x,y],i)=>{const el=$('.s'+i);el.style.cssText=`left:${x}%;top:${y}%`});
 }
 function look(i,talk){
+ if(talk){commit({stage:'witness',witness:i,step:0});return}
  const cs=current(),v=variant(),[heading,txt]=talk?[cast[cs.ids[i]]+'の証言',v.say[i]]:v.facts[i];
  const bag=talk?g.asked:g.got;
  if(!bag.includes(i)){bag.push(i);tone();commit()}
  modal(heading,`<div class="item">${talk?face(cs.ids[i]):icon('lens')}<p>${txt}</p></div><div class="actions">${!talk&&g.c===0&&i===2?chip("music","曲のイメージを聴く","sound"):""}${gold('close','調査に戻る')}</div>`);
 }
 function consult(){
- const k=g.c===1?[
- '封を切る前の録音に、はさみの音。棚に切り抜きを貼る場面を見た人を探して。',
- 'マイクにフィルムのこすれる音。封筒を置いたとき、私の声も入ってる。仲間でも、ちゃんと調べて。',
- '録音の男の子の声はノワール。「温まるまで、ちょっと待って」って。'
- ]:g.partner===2?['鏡の右の端を軽くたたくと、二つの高さの音がしたよ。','影が動いた瞬間に布が擦れる。衣装が実際に動いたんだね。','一定の間隔で映写機のファンがうなる。映像の繰り返しと一致するよ。']:['小道具の貸し出しは手鏡一つ。記録にアイリスの名前があるよ。','衣装係のノートに、レオが糸の長さを測った跡があるよ。','過去の演目と影のお辞儀が一致したよ。去年、フィオナが演じた劇だね。'];
- const i=variant().proof;g.hint=true;if(!g.got.includes(i))g.got.push(i);commit();
- modal(skills[g.partner],`<div class="item">${face(g.partner)}<span><b>${cast[g.partner]}</b>${k[g.v]}</span></div><br>手帳に「${variant().facts[i][0]}」を記録しました。`);
+ const v=variant(),i=v.proof;g.hint=true;if(!g.got.includes(i))g.got.push(i);commit();
+ const txt=g.partner===2?'言い切ったところで、少し声が震えていたよ。':g.partner===3?'発言の内容を一行ずつ記録にしたよ。':g.partner===4?'話のどこまでが事実か、順番に切り分けよう。':`この件は、私たちの「${skills[g.partner]}」で確かめられそうだ。`;
+ modal(skills[g.partner],`<div class="item">${face(g.partner)}<span><b>${cast[g.partner]}</b>${txt}「${v.facts[i][0]}」を${cast[anchor()]}の話と比べてみよう。</span></div><br>手帳に「${v.facts[i][0]}」を記録しました。`);
+}
+function placeStyle(c){
+ if(c<3)return `url(assets/${pics[c]}.jpg) center/100% 100%`;
+ const i=c-3;return `url(assets/env${i<4?1:2}.jpg) ${i%2*100}% ${Math.floor(i%4/2)*100}%/200% 200%`
 }
 function notebook(){
  const cs=current(),v=variant();
- const evidence=!['hub','prologue','final'].includes(g.stage);
- modal('調査手帳',`<p class="dim">${esc(g.name)}　／　${locationText(g)}</p><br><div class="list">
+ const evidence=['intro','brief','explore','witness','probe','compare','battle','reason','after','end'].includes(g.stage);
+ modal('調査手帳',`<p class="dim">${esc(g.name)}　／　${locationText(g)}</p>${evidence?`<p class="leadline">${cs.goal}</p><h3>${cs.mainQuestion}</h3>`:""}<br><div class="list">
  ${evidence?[...g.got.map(i=>v.facts[i]),...g.asked.map(i=>[cast[cs.ids[i]]+'の証言',v.say[i]]),...(g.detail?[['詳しく聞いたこと',v.detail]]:[]),...(g.heard?[['本音',v.reveal]]:[])].map(([h,t])=>`<div class="item"><span><b>${h}</b>${t}</span></div>`).join('')||'調査で得た証拠と証言を記録します。':g.members.map(n=>`<div class="item">${face(n)}${cast[n]}　／　${skills[n]}</div>`).join('')}
  </div><div class="actions">${chip('album','事件図鑑','book')}${gold('close','閉じる')}</div>`);
 }
@@ -204,7 +262,13 @@ function battle(){
  <div class="word">${ready?(g.method==='proof'?'その証言、<strong>矛盾してる！</strong>':'話してくれて、<strong>ありがとう。</strong>'):(g.c===0?'ミオが問い詰めている。<strong>どう切り込む？</strong>':'手帳を開いて、<strong>言葉の裏を読む。</strong>')}</div>
  </section><div class="controls"><div class="actions">${ready?gold('reason','推理に進む','play'):bt('detail','詳しく聞く','book')+gold('evidence','証拠を提示','lens')+bt('empathy','共感する','heart')}</div>
  ${ready?'':`<div class="actions">${chip('investigate','調査に戻る')}${chip('reason','今の情報で推理へ')}</div>`}</div>`,g.c?'duel other':'duel');
- if(g.c)scene.innerHTML='<div class="opponents"><i style="background-position:0 '+(g.lead*100)+'%"></i><i style="background-position:100% '+((g.c-1)*100)+'%"></i></div>';
+ if(g.c>2){scene.innerHTML='<div class="opponents"><i style="background-position:0 '+(g.lead*100)+'%"></i><i style="'+artwork(n)+';background-size:'+(n>=10?'300% 200%':'301% auto')+'"></i></div>'}else if(g.c)scene.innerHTML='<div class="opponents"><i style="background-position:0 '+(g.lead*100)+'%"></i><i style="background-position:100% '+((g.c-1)*100)+'%"></i></div>';
+ if(g.c&&g.lead===1){
+  const p=scene.querySelector('.opponents');
+  p.firstElementChild.style.cssText='background:url(assets/objection.jpg) center /cover';
+  p.classList.add('serena');
+  $('.versus').style.flexDirection='row-reverse';
+ }
 }
 function challenge(type){
  const proof=type==='proof',v=variant();
@@ -214,7 +278,7 @@ function confront(i,type){
  if(i!==(type==='proof'?variant().proof:g.v)){
   modal('もう一度、考えよう',`<div class="item">${face(1-g.lead)}${type==='proof'?'それだけで、今の発言が間違いだと証明できるかな。直接食い違う点を探して。':'表情が曇っちゃった。もう少し話を聞いてから、何を気にしているか考えよう。'}</div><div class="actions">${bt('detail','詳しく聞く')}${gold('close','対決に戻る')}</div>`);return
  }
- tone([440,554,659,880]);commit({heard:true,method:type});
+ orchestra.cue(type==='proof'?'clash':'warm');commit({heard:true,method:type});
 }
 function reason(){
  const cs=current(),q=g.answers.length,labels=[cs.ask,'使われた仕掛けは？','その理由は？'],opts=[cs.who,cs.how,cs.why];
@@ -223,43 +287,68 @@ function reason(){
  ${q===3&&!g.heard?'<p class="dim" style="margin-top:12px">まだ本音を聞いていません。このまま進むと、今回の入部の機会を逃します。</p>':''}
  <div class="actions">${bt('previous',q?'一つ戻る':'対決に戻る')}${q===3?gold('solve','推理を伝える','lens'):chip('book','手帳を開く','book')}</div></section>`);
 }
+function afterLines(){
+ const v=variant();
+ const lines=[[null,v.truth,'真相解明！'],...v.epilogue];
+ if(g.c<3)lines.push([null,'帰り際、机の端に小さな金の肉球印を見つけた。'+(g.c===0?'先生の手紙とよく似た形だ。':'前の事件と同じだ。手帳に写しておこう。')]);
+ return lines;
+}
+function invitePrompt(){
+ if(outcome(g.v,g.answers,g.heard)==='TRUE'){
+ modal('事件の、そのあと',`<div class="item">${face(anchor())}<span><b>${cast[anchor()]}</b>今度は、そっちの席に座ってもいいかな。……次の謎、一緒に考えたいんだ。</span></div><div class="actions">${bt('report','時々、力を貸して')}${gold('invite','部室に招待する','heart')}</div>`);return}
+ finish('report');
+}
+function resolveAnswers(){
+ const end=outcome(g.v,g.answers,g.heard);
+ if(end==='BAD')return finish();
+ commit({stage:'after',page:0});
+}
 function finish(invite=false){
- const possible=outcome(g.v,g.answers,g.heard);
- if(possible==='TRUE'&&!invite){
- modal('事件の、そのあと',`<p class="note">${variant().truth}</p><br><div class="item">${face(anchor())}<span><b>${cast[anchor()]}</b>ねえ。こんなに秘密を抱えてた私とも、また一緒に謎を解いてくれる？</span></div><div class="actions">${bt('report','時々、力を貸して')}${gold('invite','部室に招待する','heart')}</div>`);return}
- const end=invite==='report'?'GOOD':possible;
+ const end=invite==='report'?'GOOD':outcome(g.v,g.answers,g.heard);
  const entry={c:g.c,v:g.v,end};
  if(!g.album.some(r=>r.c===g.c&&r.v===g.v&&r.end===end))g.album.push(entry);
- tone(end==='BAD'?[494,440,330]:[392,523,659,784]);commit({stage:'end',end});
+ orchestra.cue(end==='BAD'?'alert':end==='TRUE'?'join':'warm');commit({stage:'end',end});
 }
 function result(){
  const v=variant(),bad=g.end==='BAD',best=g.end==='TRUE',name=cast[anchor()];
- const refute=g.answers[0]!==g.v?`その人物で説明できるかな。${[v.say[1],v.say[2],v.say[1]][g.c]}`:`その仕掛けと、この記録を比べて。${v.facts[v.proof][1]}`;
- draw(pics[g.c],header('事件記録')+`<section class="panel paper arrive"><div class="over">CASE 0${g.c+1}　／　${g.end} END</div><h2>${bad?'かみ合わない証言':v.title}</h2><br>
+ const refute=g.answers[0]!==g.v?`その人物で説明できるかな。${v.say[1]}`:`その仕掛けと、この記録を比べて。${v.facts[v.proof][1]}`;
+ draw(pics[g.c],header('事件記録')+`<section class="panel paper arrive"><div class="over">CASE ${String(g.c+1).padStart(2,'0')}　／　${g.end} END</div><h2>${bad?'かみ合わない証言':v.title}</h2><br>
  <p class="note">${bad?cast[1-g.lead]+'「'+refute+'」':v.truth}</p><br><p class="note">${bad?'沈黙が落ちた。放課後の鐘を合図に、みんな帰ってしまった。':best?v.scene:`「次に困ったときは呼んで」。${name}は部室の場所を手帳に書いて、そっと扉を閉めた。`}</p>
- <div class="item" style="margin-top:18px">${face(anchor())}<span><b>${name}　／　${bad?'すれ違い':best?'入部　＋ '+skills[anchor()]:'協力者'}</b>${best?'「明日の放課後から、よろしくね！」':bad?'同じ真相で、もう一度挑戦できます。':'本音と動機を確かめ、部室へ誘うと入部します。'}</span></div>
- <div class="actions">${bt('retry','同じ真相で再挑戦')}${gold('advance',g.c===2?'終章へ':'部室へ','play')}</div></section>`);
+ <div class="item" style="margin-top:18px">${face(anchor())}<span><b>${best?invitees(g.c):name}　／　${bad?'すれ違い':best?'入部　＋ '+skills[anchor()]:'協力者'}</b>${best?'「明日の放課後から、よろしくね！」':bad?'同じ真相で、もう一度挑戦できます。':'本音と動機を確かめ、部室へ誘うと入部します。'}</span></div>
+ <div class="actions">${bt('retry','同じ真相で再挑戦')}${gold('advance',g.c===9?'終章へ':'部室へ','play')}</div></section>`);
 }
 function advance(){
- const n=anchor();if(g.end==='TRUE')g.members.push(n);
+ const n=anchor();if(g.end==='TRUE')g.members.push(...castFor(g.c));
  if(g.end==='GOOD')g.friends.push(n);
  g.results.push({c:g.c,v:g.v,end:g.end});
- commit({stage:g.c===2?'final':'hub',c:Math.min(2,g.c+1),page:0});
+ commit({stage:g.c===9?'final':'hub',c:Math.min(9,g.c+1),page:0});
 }
 function album(){
  const solved=g.album.filter(r=>r.end!=='BAD'),n=new Set(solved.map(r=>r.c+':'+r.v)).size;
- const rank=n===9?'名探偵':n>=3?'学園の探偵':'見習い探偵';
- modal('事件図鑑',`<p>${rank}　／　真相 ${n} / 9　結末 ${g.album.length} / 27</p><br>${cases.map((cs,c)=>`<h3>第${c+1}話　${ep[c]}</h3>`+cs.variants.map((v,i)=>{
+ const rank=n===30?'名探偵':n>=3?'学園の探偵':'見習い探偵';
+ modal('事件図鑑',`<p>${rank}　／　真相 ${n} / 30　結末 ${g.album.length} / 90</p><br>${cases.map((cs,c)=>`<h3>第${c+1}話　${ep[c]}</h3>`+cs.variants.map((v,i)=>{
  const ends=g.album.filter(row=>row.c===c&&row.v===i).map(row=>row.end);
  return `<div class="spread entry"><span>${ends.some(s=>s!=='BAD')?v.title:'？？？'}</span><small>${['BAD','GOOD','TRUE'].map(s=>ends.includes(s)?'<b>'+s+'</b>':'―').join('　')}</small></div>`
  }).join('')+'<br>').join('')}<p class="dim">次の周では未体験の真相を優先します。再挑戦で見た結末も記録に残ります。</p>`);
 }
 const chats=['あの封筒、まだ持ってるよ。先生が押した肉球の封ろう、左右が逆なんだ。今度、先生に理由を聞いてみよう。','部室の合鍵、人数分お願いしておいたの。誰かが先に来て、明かりがついてるのって好きだから。','足音だけで誰が来たかわかるよ。ソルは扉の前で一度止まる。セレナはいつも、二歩目から小走り。','部員手帳にしおりを縫いつけたよ。使い込んで糸が切れたら、また持ってきてね。','最初に立てた仮説は、消さずに線を引いて残すの。前の自分と推理対決ができるでしょう？'];
 function recover(c){
- const n=c+2;modal(cast[n]+'からの手紙',`<div class="item">${face(n)}<span>「次の事件のこと、聞いたよ。あの時は言えなかったけど、今なら一緒に考えられる気がする。まだ、席は空いてる？」</span></div><div class="actions">${bt('close','あとで返事する')}${gold('join:'+n,'一緒に調べよう','heart')}</div>`);
+ const n=cases[c].ids[0];modal(cast[n]+'からの手紙',`<div class="item">${face(n)}<span>「あの時は言えなかったけど、今なら一緒に考えられる気がする。まだ、席は空いてる？」</span></div><div class="actions">${bt('close','あとで返事する')}${gold('join:'+c,'一緒に調べよう','heart')}</div>`);
+}
+function invitees(c){return castFor(c).map(n=>cast[n]).join('・')}
+function letters(){
+ const list=g.results.filter(r=>!g.members.includes(cases[r.c].ids[0])&&(g.results.length>r.c+1||g.stage==='final'));
+ modal('届いた手紙',`<div class="list">${list.map(r=>bt('recover:'+r.c,face(cases[r.c].ids[0])+invitees(r.c),'','item')).join('')}</div>`);
 }
 function gameView(){
  switch(g.stage){
+ case 'first':return firstQuiz();
+ case 'founding':return story(founding(),'room','序章　クラブ結成');
+ case 'brief':return brief();
+ case 'witness':return witness();
+ case 'probe':return probe();
+ case 'compare':return compare();
+ case 'after':return story(afterLines(),pics[g.c],'第'+(g.c+1)+'話　解決編');
  case 'hub':return hub();
  case 'intro':return story(intro(),g.c===0&&g.page<3?'rivals':pics[g.c],'第'+(g.c+1)+'話');
  case 'explore':return investigate();
@@ -273,15 +362,24 @@ function gameAct(a,i){
  switch(a){
  case 'book':notebook();break;
  case 'album':album();break;
- case 'music':{const prev=sound;sound=true;tone([392,523,659,587,523,494,440,392,440,494]);sound=prev;break}
- case 'photo':modal('放課後の一枚','<img style="width:100%;display:block" src="assets/photo.jpg" alt="セレナとソルを囲むエトワール、ミシェル、アイリスの集合写真"><p class="note center" style="margin-top:16px">「ねえ、次は誰がここに座ると思う？」</p>');break;
- case 'chat':modal(cast[i]+'と話す',`<div class="item">${face(i)}${chats[i]}</div>`);break;
+ case 'music':orchestra.cue('piano');break;
+ case 'chat':modal(cast[i]+'と話す',`<div class="item">${face(i)}${chats[i]||cases.find(c=>c.ids[0]===i)?.chat||closing[i]}</div>`);break;
  case 'depart':depart();break;
  case 'party':begin(i);break;
  case 'recover':recover(i);break;
- case 'join':if(!g.members.includes(i))g.members.push(i);g.friends=g.friends.filter(n=>n!==i);commit();tone();toast(cast[i]+'が入部しました');break;
+ case 'join':g.members=[...new Set([...g.members,...castFor(i)])];g.friends=g.friends.filter(n=>!g.members.includes(n));commit();orchestra.cue('join');toast(invitees(i)+'が入部しました');break;
  case 'find':case 'ask':look(i,a==='ask');break;
- case 'battle':tone([247,330,494]);commit({stage:'battle'});break;
+ case 'first':if(i!==1){orchestra.cue('alert');modal('もう一度、窓を見よう','鍵は内側からかかっているよ。上履きが窓に映るなら、部屋のどこかに人がいるんじゃない？');break}commit({stage:'founding',page:0});break;
+ case 'againIntro':commit({stage:'intro',page:0});break;
+ case 'battle':commit({stage:'probe'});break;
+ case 'probe':if(i===0){orchestra.cue('clue');commit({stage:'compare'})}else{orchestra.cue('alert');modal('その説だと……',`<p class="note">「${variant().probe[i+1]}」では、まだ説明できないことがあるよ。証拠と証言を照らし合わせよう。</p><div class="actions">${bt('book','手帳を見る')}${gold('close','考え直す')}</div>`)}break;
+ case 'duel':orchestra.cue('clash');commit({stage:'battle'});break;
+ case 'further':if(g.step<2)commit({step:g.step+1});else{if(!g.asked.includes(g.witness))g.asked.push(g.witness);orchestra.cue('clue');commit({stage:'explore'});toast(cast[current().ids[g.witness]]+'の証言を記録！')}break;
+ case 'stepBack':commit({step:g.step-1});break;
+ case 'photo':modal('最初の５人の写真','<img style="width:100%" alt="ソル、セレナ、エトワール、ミシェル、アイリス" src="assets/photo2.jpg">');break;
+ case 'letters':letters();break;
+ case 'sumire':modal('写真係のスミレ',`<div class="item">${face(14)}<span><b>学園の友人　／　写真の比較</b>「${g.c===0?'部室が二人だけのうちに、一枚撮らせて。いつかここがいっぱいになったら、同じ場所でもう一度撮りたいな。':'記録写真に残っていたもの、二人にも見せるね。調査中に呼んで。'}」</span></div><p class="note leadline">スミレは部室の外から二人を手伝います。現場で「写真を比べる」を選ぶと、検証のヒントをくれます。</p>`);break;
+ case 'sumireHint':modal('スミレの記録写真',`<div class="item">${face(14)}<span><b>スミレ</b>「${current().places[variant().proof][0]}の写真、気になるところに印をつけたよ。これと、${cast[anchor()]}の話を比べてみて」</span></div><div class="actions">${gold('find:'+variant().proof,'写真の場所を調べる')}</div>`);break;
  case 'assist':consult();break;
  case 'investigate':commit({stage:'explore'});break;
  case 'detail':g.detail=true;save();modal('詳しく聞く',`<div class="item">${face(anchor())}<span>${variant().detail}</span></div><br><p class="note">${cast[g.lead]}「${g.lead?'最後につぶやいた言葉が気になるね。':'その話に直接関係する証拠を見直そう。'}」</p>`);break;
@@ -291,7 +389,7 @@ function gameAct(a,i){
  case 'reason':commit({stage:'reason',answers:[]});break;
  case 'answer':g.answers.push(i);commit();break;
  case 'previous':if(g.answers.length){g.answers.pop();commit()}else commit({stage:'battle'});break;
- case 'solve':finish();break;
+ case 'solve':resolveAnswers();break;
  case 'report':case 'invite':finish(a);break;
  case 'retry':begin(g.partner,true);break;
  case 'advance':advance();break;

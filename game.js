@@ -14,7 +14,7 @@ function draw(pic,body,css='dusk'){
  app.innerHTML=body; window.scrollTo(0,0);
 }
 function modal(title,body){
- pop.innerHTML=`<div class="spread"><h2 id="heading">${title}</h2><button class="close" data-act="close" aria-label="閉じる">×</button></div>`+body;
+ pop.innerHTML=`<div class="spread"><h2 id="heading">${title}</h2><button class="close" data-act="close" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4L14 14M14 4L4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`+body;
  if(!pop.open)pop.showModal(); pop.scrollTop=0;
 }
 let toastTimer;
@@ -167,7 +167,7 @@ function intro(){
 }
 function investigate(){
  const cs=current(),count=g.got.length+g.asked.length,finish=count===6;
- draw(pics[g.c],header(`第${g.c+1}話　現場調査`)+`<section class="search" style="--place:url(assets/${pics[g.c]}.jpg)"><div class="task">${ep[g.c]}　<span class="count">${count} / 6</span></div>
+ draw(pics[g.c],header(`第${g.c+1}話　現場調査`)+`<section class="search case${g.c}" style="--place:url(assets/${pics[g.c]}.jpg)"><div class="task">${ep[g.c]}　<span class="count">${count} / 6</span></div>
  ${cs.places.map(([t,x,y],i)=>bt('find:'+i,(g.got.includes(i)?'✓ ':'')+t,'lens','spot s'+i+(g.got.includes(i)?' found':''))).join('')}
  </section><footer class="console"><div class="people">${cs.ids.map((n,i)=>bt('ask:'+i,face(n)+`<span>${g.asked.includes(i)?'✓ ':''}${cast[n]}</span>`,'','person')).join('')}</div>
  <div class="center"><p class="hint">${finish?'証言と証拠がそろった！':'現場３か所と、３人を調べよう'}</p>

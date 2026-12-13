@@ -5,6 +5,7 @@ const orchestra=(()=>{
  try{let a=JSON.parse(localStorage.getItem(key));if(a&&a.bgm>=0&&a.se>=0){bgm=a.bgm;se=a.se}}catch{}
  const bank=new Map();
  function unlock(){
+  if(document.getElementById('parents')?.open)return;
   if(!ctx)try{
    ctx=new (window.AudioContext||window.webkitAudioContext)();
    master=ctx.createGain();fx=ctx.createGain();master.connect(ctx.destination);fx.connect(ctx.destination);
@@ -14,7 +15,15 @@ const orchestra=(()=>{
   unlocked=true;score(music);
  }
  for(const event of ['pointerdown','keydown'])document.addEventListener(event,unlock,{capture:true});
- document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(unlocked)ctx.resume().catch(()=>{})});
+ function syncPause(){
+  if(!ctx)return;
+  const paused=document.hidden||document.getElementById('parents')?.open;
+  if(paused)ctx.suspend().catch(()=>{});else if(unlocked)ctx.resume().catch(()=>{});
+  if(location.protocol==='file:'&&playing){
+   if(paused)playing.pause();else if(bgm)playing.play().catch(()=>active='')
+  }
+ }
+ document.addEventListener('visibilitychange',syncPause);
  function score(track){
   music=track;
   if(!unlocked||!music||active===music||!bgm)return;
@@ -76,5 +85,5 @@ const orchestra=(()=>{
   case 'warm':phrase([523,659,784],.14,.13);break
   }
  }
- return {score,cue,volume,phrase,get levels(){return [bgm,se]},get status(){return [ctx?.state,playing?.track,bank.size]}};
+ return {score,cue,volume,phrase,syncPause,get levels(){return [bgm,se]},get status(){return [ctx?.state,playing?.track,bank.size]}};
 })();

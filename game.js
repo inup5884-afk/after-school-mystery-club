@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), app=$('#app'), scene=$('#scene'), pop=$('#pop');
 const cast=['ソル','セレナ','エトワール','ミシェル','アイリス','ノワール','レオ','ミオ','ルオ','フィオナ','レン','リオ','シオン','アルカ','スミレ'];
 const ep=['誰もいない音楽室','図書室の黒い手紙','鏡の中のもう一人','呪われた文化祭','消えた優勝トロフィー','未来を告げる時計','消えた生徒会の記録','誰にも言えない秘密','八枚目の足あと','七不思議の最後の謎'], pics=['music','library','mirror','loc0','loc1','loc2','loc3','loc4','loc5','loc6'];
-const icons={paw:'<g fill="currentColor" stroke="none"><ellipse cx="3.4" cy="10" rx="2.2" ry="3.1"/><ellipse cx="9" cy="6" rx="2.3" ry="3.1"/><ellipse cx="15" cy="6" rx="2.3" ry="3.1"/><ellipse cx="20.6" cy="10" rx="2.2" ry="3.1"/><path d="M4 17Q12 4 20 17C24 25 14 21 12 21S0 25 4 17Z"/></g>',lens:'<circle cx="14" cy="9.5" r="7.5"/><path d="m9 15-7 7m5-6 2 2M11 7q1-2 4-2"/>',book:'<path d="M2 4q6-2 10 1 4-3 10-1v16q-6-2-10 1-4-3-10-1ZM12 5v16"/>',play:'<path d="M6 3 20 12 6 21Z"/>',heart:'<path d="M12 21Q-1 12 3 6 7 1 12 7 17 1 21 6 25 12 12 21Z"/>',home:'<path d="m2 11 10-9 10 9M5 9v12h14V9M10 20v-7h4v7"/>',menu:'<path d="M3 5h18M3 12h18M3 19h18"/>',sound:'<path d="M4 9h4l5-5v16l-5-5H4ZM17 8q4 4 0 8M20 5q6 7 0 14"/>',mute:'<path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6"/>'};
+const icons={family:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>',paw:'<g fill="currentColor" stroke="none"><ellipse cx="3.4" cy="10" rx="2.2" ry="3.1"/><ellipse cx="9" cy="6" rx="2.3" ry="3.1"/><ellipse cx="15" cy="6" rx="2.3" ry="3.1"/><ellipse cx="20.6" cy="10" rx="2.2" ry="3.1"/><path d="M4 17Q12 4 20 17C24 25 14 21 12 21S0 25 4 17Z"/></g>',lens:'<circle cx="14" cy="9.5" r="7.5"/><path d="m9 15-7 7m5-6 2 2M11 7q1-2 4-2"/>',book:'<path d="M2 4q6-2 10 1 4-3 10-1v16q-6-2-10 1-4-3-10-1ZM12 5v16"/>',play:'<path d="M6 3 20 12 6 21Z"/>',heart:'<path d="M12 21Q-1 12 3 6 7 1 12 7 17 1 21 6 25 12 12 21Z"/>',home:'<path d="m2 11 10-9 10 9M5 9v12h14V9M10 20v-7h4v7"/>',menu:'<path d="M3 5h18M3 12h18M3 19h18"/>',sound:'<path d="M4 9h4l5-5v16l-5-5H4ZM17 8q4 4 0 8M20 5q6 7 0 14"/>',mute:'<path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6"/>'};
 const icon=k=>k?`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24">${icons[k]}</svg>`:'';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const face=n=>n===14?'<span class="face lead left sumire"></span>':n>=10?`<span class="face newer" style="background-position:${(n-10)%3*50}% ${n<13?0:100}%"></span>`:n<2?`<span class="face lead ${n?'left':''}" aria-hidden="true"></span>`:`<span class="face" aria-hidden="true" style="background-position:${[,,50,75,100,0,25,0,25,100][n]}% ${[5,6,9].includes(n)?100:0}%"></span>`;
@@ -20,7 +20,7 @@ function draw(pic,body,css='dusk'){
   scene.innerHTML=`<div class="env" style="background-image:url(assets/${id===8?'env2':'field'+Math.floor(i/4)}.jpg);background-position:${i%2*100}% ${Math.floor(i%4/2)*100}%"></div>`;pic=null
  }
  scene.style.backgroundImage=pic?`url(assets/${pic}.jpg)`:'none'; scene.className=css;
- app.innerHTML=body; window.scrollTo(0,0);preload();
+ app.innerHTML=body; window.scrollTo(0,0);preload();Family.sync();
 }
 function modal(title,body){
  pop.innerHTML=`<div class="spread"><h2 id="heading">${title}</h2><button class="close" data-act="close" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4L14 14M14 4L4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`+body;
@@ -48,7 +48,7 @@ function save(){
  if(!g||slot<0)return false;
  try{g.time=Date.now();localStorage.setItem(key(slot),JSON.stringify(g));return true}catch{toast('保存できません。ブラウザの保存設定をご確認ください。');return false}
 }
-const RELEASE='1.3.0';
+const RELEASE='1.4.0';
 function chapterImage(i){
  return `<div class="chapterArt" style="background-image:url(assets/key${Math.floor(i/2)}.jpg);background-position:center ${i%2?'bottom':'top'}"></div>`;
 }
@@ -63,7 +63,7 @@ function title(){
  const resume=slots.map(read).filter(r=>r&&!r.error).sort((a,b)=>b.time-a.time)[0];
  const c=titleChapter(resume);
  const caption=c<0?(resume?'序章　放課後の小さな謎':''):`第${c+1}話　${ep[c]}`;
- draw(c<0?'titleFinal':'chapter'+c,`${dots()}<div class="titletools">${soundButton()}${chip('help','遊び方','book')}</div>
+ draw(c<0?'titleFinal':'chapter'+c,`${dots()}<div class="titletools">${soundButton()}${chip('help','遊び方','book')}${chip('parents','保護者','family')}</div>
  <div class="homebox arrive"><div><h1 class="logo">${icon('paw')}放課後<span>ミステリー</span>クラブ${icon('lens')}</h1>
  <div class="en">After School Mystery Club</div><p class="tag">謎を解くたび、仲間が増える。</p></div>
  <div class="start">${caption?`<div class="currentCase">${caption}</div>`:''}${resume?gold('load','つづきから','book')+bt('new','はじめから','paw'):gold('new','はじめから','paw')+bt('load','つづきから','book','btn',true)}${unlocked?bt('another','アナザーストーリー','heart'):''}</div></div>
@@ -72,7 +72,7 @@ function title(){
 function releaseNotes(){
  modal('バージョン情報',`<div class="over">TEST PLAY　／　Ver. ${RELEASE}</div><h3>放課後ミステリークラブ</h3>
  <p class="leadline">全10話に各3通りの真相。登場人物と過ごした放課後を、事件図鑑に残せます。</p>
- <div class="list"><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
+ <div class="list"><div class="item"><span><b>Ver. 1.4.0　／　保護者の手帳</b>本編・短編のプレイ時間と進行履歴をこのブラウザに自動で記録。タイトルの「保護者」から日別・話別に確認できます。</span></div><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
  <div class="item"><span><b>証言と証拠の照合</b>証拠を選ぶと中身を確認できます。推理を伝える前に、選び直したい答えだけ修正できます。</span></div>
  <div class="item"><span><b>第6話からの時系列推理</b>手帳を頼りに出来事を並べましょう。第9話からは必要な手順も一つ増えます。</span></div></div>
  <div class="actions">${gold('close','閉じる')}</div>`);
@@ -91,7 +91,7 @@ function showSlots(newGame){
  modal(newGame?'保存先を選ぶ':'つづきから',`<div class="list">${slots.map(i=>{
  const r=read(i);
  return bt(`${newGame?'create':'resume'}:${i}`,`<span>0${i+1}</span>${r&&!r.error?face(r.lead)+`<span><b>${esc(r.name)}　／　${cast[r.lead]}</b>${locationText(r)}<br><small>${new Date(r.time).toLocaleString('ja-JP')}</small></span>`:r?'<small>保存データを読み込めません</small>':'<span>空きデータ</span>'}`,'','item',r?.error||(!newGame&&!r));
- }).join('')}</div><p class="dim" style="margin-top:16px">このブラウザに自動保存します。別の端末やブラウザとは同期しません。</p>`);
+ }).join('')}</div><p class="dim" style="margin-top:16px">遊んだ時間と進み具合もこのブラウザに自動保存します。「保護者」の画面で確認できます。別の端末とは同期しません。</p>`);
 }
 function create(i,allow=false){
  if(read(i)&&!allow){modal('上書きの確認',`記録 0${i+1} を上書きすると、以前の進行と図鑑は戻せません。<div class="actions">${bt('choose','戻る')}${gold('overwrite:'+i,'上書きする')}</div>`);return}
@@ -99,6 +99,7 @@ function create(i,allow=false){
  g=f;slot=i;pop.close();if(!save()){g=null;slot=-1;return}tone();render();toast('記録 0'+(slot+1)+' に保存しました');
 }
 document.addEventListener('submit',e=>{
+ if(e.target.id!=='profile')return;
  e.preventDefault();const el=$('#name');draft.name=el.value.trim();
  if(!draft.name){el.setCustomValidity('名前を入力してください');el.reportValidity();el.oninput=()=>el.setCustomValidity('');return}
  showSlots(true);
@@ -106,8 +107,9 @@ document.addEventListener('submit',e=>{
 function common(action,i){
  switch(action){
  case 'version':releaseNotes();break;
+ case 'parents':pop.close();Family.open();break;
  case 'title':pop.close();title();break;
- case 'help':modal('遊び方',`<div class="note"><b>１　主人公を選ぶ</b><p>あなたの名前で部員手帳を作ります。物語の中ではソルとセレナが、お互いを元の名前で呼びます。</p><br><b>２　調査と証言対決</b><p>光る印と人物を調べ、手帳で証言と証拠を比べよう。対決では、証拠を示すか、相手の気持ちを考えて話を聞きます。第4話からは別の場所でも調査し、再証言を得てください。対決では本音を聞いた後も証拠で裏づけます。第6話からは出来事を古い順に並べてみよう。</p><br><b>３　推理と仲間</b><p>関わった人物、仕掛け、動機を推理します。話を最後まで聞くと、部員に誘う機会が生まれます。別の周では手がかりも変わります。</p><br><p>クリック・タップで操作。会話中は Enter キーかスペースキーでも進めます。画面を進めるたびに自動保存します。</p></div>`);break;
+ case 'help':modal('遊び方',`<div class="note"><b>１　主人公を選ぶ</b><p>あなたの名前で部員手帳を作ります。物語の中ではソルとセレナが、お互いを元の名前で呼びます。</p><br><b>２　調査と証言対決</b><p>光る印と人物を調べ、手帳で証言と証拠を比べよう。対決では、証拠を示すか、相手の気持ちを考えて話を聞きます。第4話からは別の場所でも調査し、再証言を得てください。対決では本音を聞いた後も証拠で裏づけます。第6話からは出来事を古い順に並べてみよう。</p><br><b>３　推理と仲間</b><p>関わった人物、仕掛け、動機を推理します。話を最後まで聞くと、部員に誘う機会が生まれます。別の周では手がかりも変わります。</p><br><p>クリック・タップで操作。会話中は Enter キーかスペースキーでも進めます。画面を進めるたびに自動保存します。</p><br><b>４　プレイの記録</b><p>遊んだ時間、調査や対決などの進み具合をこのブラウザに記録します。「保護者」の画面で最近90日分を確認できます。名前や入力内容は活動ログに含めません。</p></div>`);break;
  case 'sound':mixer();break;
  case 'quiet':orchestra.volume('bgm',0);orchestra.volume('se',0);mixer();break;
  case 'new':draft={lead:0,name:''};profile();break;
@@ -172,7 +174,7 @@ function render(){
 function commit(changes={}){$('#alert').className='';Object.assign(g,changes);save();pop.close();render()}
 function act(a,i){
  switch(a){
- case 'menu':modal('部員手帳',`<div class="item">${face(g.lead)}<span><b>${esc(g.name)}　／　${cast[g.lead]}</b>記録 0${slot+1}　${locationText(g)}</span></div><div class="actions">${soundButton()}${chip('help','遊び方')}${chip('album','事件図鑑')}${chip('version','Ver. '+RELEASE)}</div><div class="actions">${bt('manual','今すぐ保存')}${gold('backhome','保存してタイトルへ','home')}</div>`);break;
+ case 'menu':modal('部員手帳',`<div class="item">${face(g.lead)}<span><b>${esc(g.name)}　／　${cast[g.lead]}</b>記録 0${slot+1}　${locationText(g)}</span></div><div class="actions">${soundButton()}${chip('help','遊び方')}${chip('album','事件図鑑')}${chip('version','Ver. '+RELEASE)}${chip('parents','保護者用管理','family')}</div><div class="actions">${bt('manual','今すぐ保存')}${gold('backhome','保存してタイトルへ','home')}</div>`);break;
  case 'manual':pop.close();if(save())toast('保存しました');break;
  case 'backhome':pop.close();if(save())title();break;
  case 'log':modal('会話履歴',getLines().slice(0,g.page+1).map(([id,l])=>`<p class="note"><b class="wine">${cast[id]||'放課後'}</b>　${l}</p><br>`).join(''));break;
@@ -182,11 +184,12 @@ function act(a,i){
 }
 function getLines(){return g.stage==='prologue'?prologue():g.stage==='founding'?founding():g.stage==='after'?afterLines():intro()}
 document.addEventListener('keydown',e=>{
- if(!['Enter',' '].includes(e.key)||e.repeat||pop.open||document.activeElement!==document.body)return;
+ if(Family.visible()||!['Enter',' '].includes(e.key)||e.repeat||pop.open||document.activeElement!==document.body)return;
  const advance=$('[data-act=next],[data-act=sideNext],[data-act=further],[data-act=listen],[data-act=floor]');
  if(advance){e.preventDefault();advance.click()}
 });
 title();
+if(location.hash==='#parents')Family.open();
 
 const current=()=>cases[g.c], variant=()=>current().variants[g.v],anchor=()=>current().ids[0];
 const skills=['観察','聞き取り','音の分析','記録の照合','矛盾の整理','聞き込み','現場検証','直感','状況整理','心情理解','機器の検証','足跡の確認','記録照会','実験'];

@@ -50,3 +50,36 @@ test('各事件の挿絵、手がかり、検証、和解の場面がそろう',
   }
  });
 });
+const {fieldCases}=require('../fieldwork');
+const {perspectives}=require('../another');
+test('追加の現場・質問・再証言・反論が全30真相に対応する',()=>{
+ assert.equal(fieldCases.length,cases.length);
+ assert.equal(new Set(fieldCases.map(d=>d.map)).size,10);
+ for(const [i,data] of fieldCases.entries()){
+  assert.equal(data.objects.length,2);
+  assert.equal(data.voices.length,cases[i].ids.length);
+  for(const [q,a] of data.voices)assert.ok(q&&a);
+  assert.equal(data.variants.length,3);
+  for(const [trace,index,q,a,rebuttal] of data.variants){
+   assert.ok(trace&&q&&a&&rebuttal);
+   assert.ok(cases[i].ids[index]);
+  }
+ }
+});
+test('会話、対決、事件、外伝の挿絵を全て読み込める',()=>{
+ const names=['hall0','hall1','side'];
+ for(const [name,n] of [['duel',6],['panel',10],['chapter',11],['area',3]]){
+  for(let i=0;i<n;i++)names.push(name+i);
+ }
+ for(const name of names)assert.ok(fs.statSync(require.resolve('../assets/'+name+'.jpg')).size>5000);
+});
+test('本編後の短編には独立した3人の視点と選択による6つの結末がある',()=>{
+ assert.deepEqual(perspectives.map(s=>s.id),[14,2,7]);
+ const titles=new Set();
+ for(const s of perspectives){
+  assert.equal(s.clues.length,3);assert.ok(s.options[s.correct]);
+  assert.equal(s.choices.length,2);assert.equal(s.ends.length,2);
+  for(const [title,a,b] of s.ends){assert.ok(title&&a&&b);titles.add(title)}
+ }
+ assert.equal(titles.size,6);
+});

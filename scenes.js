@@ -31,7 +31,7 @@ function warm(...files){
  }
 }
 function preload(){
- if(!g){warm('room','solo','duo');return}
+ if(!g||g.walk)return;
  const c=g.c;
  if(['prologue','founding','first'].includes(g.stage)){warm('chapter0','duoFinal','key0');return}
  if(['final','hub'].includes(g.stage)){warm('key'+Math.floor(c/2),'chapter'+(c+1));return}

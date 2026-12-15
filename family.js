@@ -22,8 +22,8 @@ const Family=(()=>{
   }
   if(view!=='play'||!g)return null;
   const chapter=['prologue','first','founding'].includes(g.stage)?0:g.stage==='final'?11:g.c+1;
-  return {slot:String(slot+1),chapter,round:g.round||1,stage:g.stage,
-   label:g.stage==='end'?`事件の結末　${g.end} END`:labels[g.stage],
+  return {slot:String(slot+1),chapter,round:g.round||1,stage:Burrow.active()?'cellar':Walk.shown()?'campus':g.stage,
+   label:Burrow.active()?'地下迷路を探索':Walk.shown()?'学園マップ・'+Campus.seasons[g.walk.season].name:g.stage==='end'?`事件の結末　${g.end} END`:labels[g.stage],
    clues:g.got?.length||0,asked:g.asked?.length||0,heard:g.heard,extra:g.followed,
    inspected:g.inspected?.length||0,joined:g.members.length};
  }

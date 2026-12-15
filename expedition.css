@@ -187,3 +187,65 @@
 .lootCompare .treasure{width:50px}
 @media(prefers-reduced-motion:reduce){.goldCache:before,.goldCache:after,.lootCard .treasure+span{animation:none}}
 @media(max-height:640px){.lootCompare,.lootNote{font-size:13px;line-height:1.5;margin-block:8px}.lootCard{padding:6px 10px}.lootCard .treasure{width:min(28%,14vh)}}
+/* Miniature explorers */
+.atlas .walker{width:clamp(32px,min(5.4vw,8.5vh),70px)}
+.mazeFig.catMark{width:clamp(18px,4.25%,40px);translate:-50% -55%;filter:drop-shadow(0 0 3px #35ffcc)}
+.mazeFig.catMark .miniCat,.atlas .walker .miniCat{filter:drop-shadow(0 1px 1px #21132e)}
+.catMark:before{width:26%;height:17%;left:37%;top:-12%}
+.royalGate.ready{width:5%;aspect-ratio:1;translate:-50% -50%;border:1px solid #ffdc93;border-radius:50%;box-shadow:0 0 7px #ffd55a,inset 0 0 6px #ffc131}
+.directions .btn,.directions .chip{font-size:13px;min-height:36px;padding:6px 12px}
+@media(max-width:810px),(max-aspect-ratio:1/1){
+ .atlas .walker{width:clamp(31px,9vw,48px)}
+}
+@media(max-height:590px) and (min-aspect-ratio:1.25){
+ .atlas .walker{width:28px}
+ .directions .btn,.directions .chip{font-size:11px;padding-inline:10px}
+}
+/* Field notes, appraisal and tactical feedback */
+.cipherBtn,.foundGear{font:inherit;cursor:pointer;border:0;color:var(--golden);background:none;padding:2px 0}
+.cipherBtn{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ddae8d77}
+.cipherBtn:hover,.foundGear:hover{color:white}
+.foundGear{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.5;background:#47304f;border:1px solid #ac7a67;border-radius:5px}
+.foundGear .treasure{width:42px}
+.foundGear b{display:block;color:#fff4e3;font-size:12px}
+.gearDiff{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font:700 12px/1.7 var(--sans);color:#675566;margin-top:4px}
+.gearDiff>span{flex:none;border-radius:3px;padding:1px 6px}
+.gearDiff .up{background:#d7f0e8;color:#135547}
+.gearDiff .down{background:#f7dcd6;color:#932a3c}
+.giftDiff .gearDiff{justify-content:center;margin:9px auto}
+.worn{font-size:13px;color:#ffdd9b}
+.hitForecast{margin-left:10px;color:#ffe8a1;border-left:1px solid #e0be9388;padding-left:10px;white-space:nowrap}
+.hitForecast.danger{color:#fff3e6;background:#b82b51;padding:1px 5px;border-radius:2px}
+.burMoves .btn:has(small){display:flex;flex-direction:column;justify-content:center;gap:1px;line-height:1.2;padding-block:6px}
+.burMoves .btn small{font:600 11px/1.15 var(--sans);color:#ffe7aa}
+.burMoves .btn.gold small{color:inherit}
+.burMoves .btn:first-child{background-color:#493054}
+#pop:has(.encore){width:min(96vw,900px);padding:16px 22px}
+.encore img{display:block;width:100%;max-height:50dvh;object-fit:contain;background:#19142e;border-radius:4px}
+.encore section{margin-top:12px;line-height:1.7}
+.encore b{color:var(--wine)}
+.fragments{margin:18px auto;display:grid;gap:8px;max-width:435px;background:#281c38;border-radius:6px;padding:15px;color:#ffe5ae}
+.fragments>div{display:grid;grid-template-columns:1.8fr repeat(5,1fr);align-items:center;text-align:center;gap:6px}
+.fragments span{height:clamp(28px,7.8vw,42px);display:grid;place-items:center;border-radius:3px;background:#3c314c;color:#c2aec9;font:bold 20px var(--serif)}
+.fragments span.read{color:#542445;background:#ffe3b2}
+@media(max-width:810px),(max-aspect-ratio:1/1){
+ .burMoves .btn:has(small){padding:4px 2px}
+ .burMoves .btn small{font-size:10px}
+ .tell,.tell.warn{font-size:clamp(10px,3.1vw,13px)}
+ .hitForecast{margin-left:6px;padding-left:6px}
+ .fragments{gap:5px;padding:10px}.fragments>div{font-size:12px;gap:4px}
+ .fragments span{font-size:17px}
+ #pop:has(.encore){padding:15px}
+}
+@media(max-height:405px) and (min-aspect-ratio:1.25){
+ .burMoves .btn:has(small){padding-block:1px}
+ .burMoves .btn small{font-size:10px}
+ .tell,.tell.warn{font-size:12px}
+}
+@media(max-width:370px){
+ .fragments{padding:8px}
+ .burMoves .btn:has(small){padding-block:2px}
+ .burMoves .btn{font-size:11px}
+ .burPad .pad{grid-template-columns:repeat(3,44px)}
+ .fragments>div{font-size:10px}
+}

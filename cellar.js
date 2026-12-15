@@ -131,7 +131,7 @@ const floors=[
  const defeated=d=>d.victory||d.cleared.includes(floor(d).tiles.indexOf('B'));
  function exploreAfterWin(d){
   if(d.fight||!defeated(d))return false;
-  d.victory=!d.victory;
+  delete d.target;d.victory=!d.victory;
   if(!d.victory)d.pos=floor(d).start;
   log(d,d.victory?'この階の主と握手を交わした。':'勝った相手はそのまま。残りの宝箱を探そう！');
   return true;
@@ -183,15 +183,16 @@ const floors=[
  const cost=(d,s)=>Math.max(1,s.mp-(d.equip===6?2:d.equip===1&&s.id==='star'?1:0));
  const log=(d,msg)=>{d.msg=msg;return msg};
  const restore=d=>{d.hp=maxHp(d);d.mp=maxMp(d)};
- const local=i=>({pos:floors[i].start,cleared:[],wins:[],found:[],victory:false});
- const fresh=()=>({...local(0),floor:0,history:{},unlocked:0,charms:[],charm:null,party:[],hp:32,mp:8,xp:0,equip:0,owned:[0],food:2,soda:1,candy:0,fight:null,msg:'ネズミに勝って星を３つ集めよう。金色の王冠がゴールだ。'});
+ const local=i=>({pos:floors[i].start,encounter:null,direction:2,cleared:[],wins:[],found:[],victory:false});
+ const fresh=()=>({...local(0),floor:0,history:{},unlocked:0,charms:[],charm:null,party:[],hp:32,mp:8,xp:0,equip:0,owned:[0],food:2,soda:1,candy:0,fight:null,msg:'歩くとネズミが現れるよ。勝って星を３つ集めたら王冠へ！'});
  // Old saves already contain all B1 positions, inventory and any unfinished turn.
  function prepare(d,lead,members){
-  d.floor??=0;d.history??={};d.charms??=[];d.charm??=null;
+  d.floor??=0;d.direction??=2;d.history??={};d.charms??=[];d.charm??=null;
   d.unlocked??=(d.victory||d.owned.includes(4)?1:0);
   if(d.lead!==lead){d.lead=lead;d.party=[1-lead]}
   d.party=(d.party||[]).filter(id=>id!==lead&&members.includes(id)&&skills[id]).slice(0,2);
   if(d.fight){d.fight.used??=[];d.fight.phase??=1}
+  else if(d.encounter===undefined)d.encounter=schedule(d);
   return d;
  }
  function toggle(d,n,members){
@@ -202,10 +203,10 @@ const floors=[
  }
  function travel(d,i){
   if(!floors[i]||i===d.floor||i>d.unlocked||d.fight)return false;
-  const {pos,wins,found,cleared,victory}=d;
-  d.history[d.floor]={pos,wins,found,cleared,victory};
-  Object.assign(d,d.history[i]||local(i));delete d.history[i];
-  d.floor=i;restore(d);
+  const {pos,wins,found,cleared,victory,encounter,direction}=d;
+  d.history[d.floor]={pos,wins,found,cleared,victory,encounter,direction};
+  Object.assign(d,local(i),d.history[i]);delete d.history[i];
+  delete d.target;d.floor=i;restore(d);pauseEncounters(d);
   log(d,`地下${i+1}階　${floor(d).name}。${d.victory?'この階の主とはもう友達だ。':'星を'+floor(d).need+'つ集めて、階の主に挑もう。'}`);
   return true;
  }
@@ -218,7 +219,7 @@ const floors=[
  }
  function training(d){
   if(d.fight)return false;
-  d.cleared=[];d.pos=floor(d).start;d.victory=false;restore(d);
+  delete d.target;d.cleared=[];d.pos=floor(d).start;d.direction=2;d.victory=false;restore(d);d.encounter=schedule(d);
   log(d,'ネズミたちが集合！　同じ相手との再戦でも経験値を獲得。星は１匹につき１つ。');return true;
  }
  function path(from,to,d){
@@ -237,23 +238,54 @@ const floors=[
   for(let p=to;p!==from;p=previous.get(p))result.unshift(p);
   return result;
  }
+ // The old m / M / R tile indices identify individual mice in saves.
+ // They no longer have any connection to where a fight starts.
+ function schedule(d){
+  if(defeated(d))return null;
+  const tiles=floor(d).tiles;
+  const available=Array.from(tiles,(ch,i)=>'mMR'.includes(ch)?i:-1).filter(i=>i>=0&&!d.cleared.includes(i));
+  if(!available.length)return null;
+  const unseen=available.filter(i=>!d.wins.includes(i));
+  const pool=unseen.length?unseen:available;
+  let choices=pool;
+  if(d.cleared.length===0){
+   const common=pool.filter(i=>rank(i,d)===(d.floor?4*d.floor-1:0));
+   if(common.length)choices=common;
+  }
+  const at=choices[Math.floor(Math.random()*choices.length)];
+  const steps=d.cleared.length===0?6+Math.floor(Math.random()*3):7+Math.floor(Math.random()*6);
+  return {at,steps};
+ }
+ function pauseEncounters(d){
+  if(d.encounter)d.encounter.steps=Math.max(4,d.encounter.steps);
+ }
+ function startFight(d,at,spot){
+  const e=foes[rank(at,d)];
+  d.fight={at,spot,hp:e.hp,focus:d.equip===8?2:Number(d.equip===3)+Number(d.charm===3),shield:d.equip===8?2:0,phase:1,turn:1,used:[]};
+  d.encounter=null;
+  log(d,(e.boss?'':e.rare?'珍しい影が飛び出した！　':'ガサッ！　')+e.name+'が勝負を申し込んだ！');
+  return 'fight';
+ }
+ function allChests(d){
+  return !!d&&floors.every((room,i)=>{
+   const state=i===d.floor?d:d.history?.[i];
+   return d.charms?.includes(i)&&state?.found.length===room.tiles.split('T').length-1;
+  });
+ }
  function move(d,to){
   const room=floor(d),tile=room.tiles[to];
   if(d.fight||d.victory||!offsets.includes(to-d.pos)||!tile||tile==='#')return false;
+  d.direction=offsets.indexOf(to-d.pos);
   if(tile==='B'&&d.wins.length<room.need){log(d,`「挑戦には星が${room.need}つ必要だよ。あと${room.need-d.wins.length}つ！」`);return 'gate'}
-  if('mMRB'.includes(tile)&&!d.cleared.includes(to)){
-   const e=foes[rank(to,d)];
-   d.fight={at:to,hp:e.hp,focus:d.equip===8?2:Number(d.equip===3)+Number(d.charm===3),shield:d.equip===8?2:0,phase:1,turn:1,used:[]};
-   log(d,(e.rare?'珍しい影が飛び出した！　':'')+e.name+'が勝負を申し込んだ！');return 'fight';
-  }
+  if(tile==='B'&&!d.cleared.includes(to))return startFight(d,to,to);
   d.pos=to;
   if(tile==='G'&&!hasGold(d)){
-   d.charms.push(d.floor);restore(d);
+   d.charms.push(d.floor);restore(d);pauseEncounters(d);
    log(d,'金の宝箱から「'+charms[d.floor].name+'」を発見！　元気・MPが全回復した。');
    return 'gold';
   }
   if(tile==='T'&&!d.found.includes(to)){
-   d.found.push(to);d.food++;d.soda++;restore(d);
+   d.found.push(to);d.food++;d.soda++;restore(d);pauseEncounters(d);
    const id=[1,2,3].find(i=>!d.owned.includes(i));
    if(id)d.owned.push(id);else d.candy++;
    let bonus='';
@@ -261,7 +293,11 @@ const floors=[
    if(d.party.includes(5)){d.candy++;bonus+='ノワールが二重底を発見。金平糖＋１。'}
    log(d,`「${id?gear[id].name:'金平糖'}」とたい焼き、ラムネ！　全回復。${bonus|| (id?'ステータスから装備しよう。':'')}`);return 'loot';
   }
-  if(tile==='S'){restore(d);log(d,'階段でひと休み。元気とMPが全回復した。');return 'rest'}
+  if(tile==='S'){restore(d);pauseEncounters(d);log(d,'階段でひと休み。元気とMPが全回復した。');return 'rest'}
+  if(!defeated(d)){
+   d.encounter??=schedule(d);
+   if(d.encounter&&--d.encounter.steps===0)return startFight(d,d.encounter.at,to);
+  }
   log(d,defeated(d)?(chestCount(d)===chestTotal(d)?'この階の宝箱は全部開けた！':'残りの宝箱を探そう。') : d.wins.length>=room.need?'この階の主に挑戦できる。大技の予告を見逃さないで。':'星をあと'+(room.need-d.wins.length)+'つ集めよう。階段と宝箱で全回復。');
   return 'step';
  }
@@ -323,7 +359,7 @@ function aid(d,id){
  }
  function victory(d,e){
   const f=d.fight,room=floor(d);
-  d.fight=null;d.pos=f.at;d.cleared.push(f.at);
+  d.fight=null;d.pos=f.spot??f.at;d.cleared.push(f.at);
   const amount=Math.min(d.charm===2?Math.ceil(e.xp*1.2):e.xp,thresholds.at(-1)-d.xp),message=gain(d,amount);
   if(d.charm===1)d.mp=Math.min(maxMp(d),d.mp+4);
   const xp=amount?`経験値 +${amount}。`:'Lv.MAX。';
@@ -335,16 +371,36 @@ function aid(d,id){
   }
   const first=!d.wins.includes(f.at);
   if(first)d.wins.push(f.at);
+  d.encounter=schedule(d);
   if(e.rare)d.candy++;
   const amountHP=5+(d.equip===0?3:0);
   d.hp=Math.min(maxHp(d),d.hp+amountHP);
   log(d,`${e.name}と握手！　${first?'星を獲得。':''}${e.rare?'金平糖＋１。':''}${xp}${message||'元気＋'+amountHP+'。'}`);
   return first?'win':'practice';
  }
+ function attack(d,action){
+  const f=d.fight,e=enemy(d);
+  const base={star:14,nova:31,waltz:22,zodiac:48+12*d.party.length,dawn:95};
+  const type=Object.hasOwn(base,action)?'magic':'paw';
+  const raw=type==='magic'?base[action]+magic(d):action==='dash'?power(d)+9+level(d):power(d);
+  const form=stance(d),resisted=form?.resist===type||form?.resist==='all';
+  const factor=resisted?0.5:form?.bonus?1.5:1;
+  const weak=f.scan&&e.weak===type;
+  return {type,resisted,points:Math.floor(raw*factor*(weak?1.5:1)*(f.echo||1)*(f.song?1.35:1))};
+ }
+ function incoming(d,block=false){
+  const f=d.fight,e=enemy(d);
+  const hit=(strong(f)?e.strong:e.power)+(f.phase===2?d.floor+1:0);
+  return f.stun>0?0:block||f.shield?1:Math.max(1,hit-guard(d));
+ }
+ function equipmentChange(d,slot,id){
+  const next={...d,[slot]:id};
+  return [power,guard,magic].map(stat=>stat(next)-stat(d));
+ }
  function play(d,action){
   if(!usable(d,action))return false;
   const f=d.fight,spell=spells.find(s=>s.id===action),item=consumables.find(i=>i.id===action);
-  if(action==='run'){d.fight=null;log(d,'そっと引き返した。階段や宝箱でひと休みしよう。');return 'run'}
+  if(action==='run'){d.fight=null;d.encounter=schedule(d);log(d,'そっと引き返した。階段や宝箱でひと休みしよう。');return 'run'}
   if(spell)d.mp-=cost(d,spell);
   if(item)d[item.id]--;
   const block=action==='guard';
@@ -363,13 +419,8 @@ function aid(d,id){
    f.shield=2;note='星の光が包み込む！';
   }else{
    const e=enemy(d);
-   const base={star:14,nova:31,waltz:22,zodiac:48+12*d.party.length,dawn:95};
-   let points=spell?base[action]+magic(d):action==='dash'?power(d)+9+level(d):power(d);
-   const type=spell?'magic':'paw',weak=f.scan&&e.weak===type;
-   const form=stance(d),resisted=form?.resist===type||form?.resist==='all';
-   const factor=resisted ? 0.5 : form?.bonus?1.5:1;
-   f.last=type;
-   points=Math.floor(points*factor*(weak?1.5:1)*(f.echo||1)*(f.song?1.35:1));f.echo=0;
+   const {type,resisted,points}=attack(d,action);
+   f.last=type;f.echo=0;
    if(!spell)f.focus=action==='dash'?0:Math.min(2,f.focus+1);
    if(action==='paw'&&d.equip===4)d.mp=Math.min(maxMp(d),d.mp+1);
    if(action==='waltz')d.hp=Math.min(maxHp(d),d.hp+Math.ceil(points*.35));
@@ -383,8 +434,8 @@ function aid(d,id){
   const e=enemy(d);
   if(!f.hp)return victory(d,e);
   // Transformations telegraph the next attack. Never take an unannounced power hit.
-  const big=strong(f),lost=f.stun>0||changed,hit=(big?e.strong:e.power)+(f.phase===2?d.floor+1:0);
-  const loss=lost?0:block||f.shield?1:Math.max(1,hit-guard(d));
+  const big=strong(f),lost=f.stun>0||changed;
+  const loss=changed?0:incoming(d,block);
   if(f.shield&&!lost)f.shield--;
   if(f.stun&&!changed)f.stun--;
   if(f.song)f.song--;
@@ -393,11 +444,11 @@ function aid(d,id){
   d.hp=Math.max(0,d.hp-loss);
   log(d,note+(changed?`　第二形態「${floor(d).phase}」！`:lost?'　相手は足止め中。':`　${big?e.move:'体当たり'}で元気 −${loss}。`));
   if(!d.hp){
-   d.fight=null;d.pos=floor(d).start;restore(d);
+   d.fight=null;d.pos=floor(d).start;d.direction=2;restore(d);d.encounter=schedule(d);
    log(d,'ひと休みして階段から再出発。星とレベルはそのまま！');return 'retry';
   }
   return changed?'change':'turn';
  }
- return {grid,w,h,start,tiles,offsets,floors,floor,foes,enemy,rank,level,maxHp,maxMp,power,guard,magic,heal,cost,progress,gear,charms,wearCharm,hasGold,chestCount,chestTotal,defeated,exploreAfterWin,skills,spells,consumables,usable,training,fresh,prepare,travel,toggle,aid,path,move,strong,stance,play};
+ return {grid,w,h,start,tiles,offsets,floors,floor,foes,enemy,rank,level,maxHp,maxMp,power,guard,magic,heal,cost,progress,gear,charms,wearCharm,hasGold,chestCount,chestTotal,allChests,defeated,exploreAfterWin,skills,spells,consumables,usable,training,fresh,prepare,travel,toggle,aid,path,move,strong,stance,incoming,attack,equipmentChange,play};
 })();
 if(typeof module!=='undefined')module.exports=Cellar;

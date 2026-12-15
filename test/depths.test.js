@@ -12,6 +12,7 @@ function expedition(i=0,lead=0){
 }
 function encounter(d,mark){
  const at=positions(d,mark)[0];
+ if('mMR'.includes(mark))d.encounter={at,steps:1};
  d.pos=at-1;
  return D.move(d,at);
 }
@@ -140,16 +141,20 @@ for(const lead of founders)test(`${lead?'セレナ':'ソル'}と相棒だけで�
  for(let i=0;i<5;i++){
   if(i){assert.ok(D.travel(d,i));d.equip=i+3}
   for(let n=0;n<12;n++){
-   const targets=positions(d,'TmMR').filter(t=>!d.cleared.includes(t)&&!d.found.includes(t));
+   const targets=positions(d,'TG').filter(t=>D.floor(d).tiles[t]==='G'?!D.hasGold(d):!d.found.includes(t));
    if(!targets.length)break;
    targets.sort((a,b)=>D.path(d.pos,a,d).length-D.path(d.pos,b,d).length);
    visit(targets[0]);
+  }
+  for(let n=0;n<8&&d.wins.length<D.floor(d).count;n++){
+   const target=positions(d,'.').sort((a,b)=>D.path(d.pos,b,d).length-D.path(d.pos,a,d).length)[0];
+   visit(target);
   }
   assert.equal(d.wins.length,D.floor(d).count);assert.equal(d.found.length,4);
   if(!i)d.equip=3;
   visit(positions(d,'B')[0]);assert.ok(d.victory);assert.ok(d.owned.includes(i+4));
  }
- assert.equal(d.owned.length,9);assert.equal(d.unlocked,4);
+ assert.ok(D.allChests(d));assert.equal(d.owned.length,9);assert.equal(d.unlocked,4);
  assert.equal(D.travel(d,5),false);assert.ok(D.travel(d,1));assert.ok(d.victory);assert.ok(D.travel(d,4));assert.ok(d.victory);
 });
 test('各階に金の宝箱１個。踏破済みの階も再戦せずに回収でき、再開や周回で重複しない',()=>{
@@ -185,4 +190,50 @@ test('武器とアクセサリーを１つずつ装備でき、守備、回復�
  encounter(d,'m');assert.equal(D.play(d,'paw'),'win');assert.equal(d.mp,5);
  D.training(d);D.wearCharm(d,2);encounter(d,'m');
  assert.equal(D.play(d,'paw'),'practice');assert.equal(d.xp,98);
+});
+test('姿のないネズミとは歩いた時だけ遭遇。次の相手と歩数は再開しても同じ',()=>{
+ let d=expedition();
+ const first=positions(d,'m')[0];
+ d.pos=first-1;
+ assert.equal(D.move(d,first),'step');
+ const left=d.encounter.steps;
+ assert.ok(left>=5&&left<=7);
+ assert.equal(D.move(d,d.pos),false);
+ assert.equal(d.encounter.steps,left);
+ const pending={...d.encounter};
+ d=reload(d);assert.deepEqual(d.encounter,pending);
+ const pair=[D.start+1,D.start+2];
+ d.pos=pair[0];
+ for(let i=0;i<left;i++){
+  const p=pair[(i+1)%2];
+  assert.equal(D.move(d,p),i+1===left?'fight':'step');
+ }
+ assert.equal(d.fight.at,pending.at);assert.equal(d.fight.spot,d.pos);
+ const pos=d.pos;d=reload(d);
+ assert.equal(D.play(d,'star'),'win');assert.equal(d.pos,pos);
+ assert.deepEqual(d.wins,[pending.at]);
+ assert.ok(d.encounter.steps>=7&&d.encounter.at!==pending.at);
+});
+test('階段と宝箱は安全。逃げた直後は歩く猶予があり、階を移動しても待ち歩数を維持する',()=>{
+ const d=expedition(1),room=D.floor(d);
+ d.encounter={at:positions(d,'R')[0],steps:1};
+ assert.equal(encounter(d,'T'),'loot');assert.ok(d.encounter.steps>=4);
+ d.encounter.steps=1;d.pos=room.start-1;assert.equal(D.move(d,room.start),'rest');
+ assert.ok(d.encounter.steps>=4);
+ assert.equal(encounter(d,'R'),'fight');assert.ok(D.enemy(d).rare);
+ assert.equal(D.play(d,'run'),'run');assert.ok(d.encounter.steps>=6);
+ const pending={...d.encounter};
+ assert.ok(D.travel(d,0));assert.ok(D.travel(d,1));
+ assert.deepEqual(d.encounter,pending);
+});
+test('装備比較と大技予告は実際の勝負と一致する',()=>{
+ const d=expedition(3);
+ d.xp=1080;d.hp=D.maxHp(d);d.mp=D.maxMp(d);
+ assert.deepEqual(D.equipmentChange(d,'charm',4),[8,0,8]);
+ assert.deepEqual(D.equipmentChange(d,'equip',2),[2,2,0]);
+ encounter(d,'M');d.fight.turn=3;
+ const {hp}=d,before=d.fight.hp;
+ const expected=D.attack(d,'star').points,loss=D.incoming(d);
+ D.play(d,'star');
+ assert.equal(d.hp,hp-loss);assert.equal(d.fight.hp,before-expected);
 });

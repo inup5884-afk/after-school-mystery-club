@@ -50,7 +50,7 @@ test('地下迷路の全通路、宝箱とボスに到達でき、壁と王の�
 });
 test('敗北や再戦で星と経験値を失わず、同じ相手は星を重複付与しない',()=>{
  const d=D.fresh(),index=all('m')[0];
- const meet=()=>{d.pos=index-1;D.move(d,index)};
+ const meet=()=>{d.pos=D.start;d.encounter={at:index,steps:1};D.move(d,D.start+1)};
  meet();assert.equal(D.play(d,'nova'),false);assert.equal(d.mp,D.maxMp(d));
  assert.equal(D.play(d,'star'),'win');assert.equal(D.level(d),2);
  assert.ok(D.training(d));meet();d.hp=1;assert.equal(D.play(d,'paw'),'retry');

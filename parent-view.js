@@ -45,7 +45,7 @@
         options.forEach(([v, text]) => { const o = add(select, 'option', '', text); o.value = v; });
         select.value = String(value); select.addEventListener('change', () => { const i = [...filters.querySelectorAll('select')].indexOf(select); onChange(select.value); limit = 10; render(); root.querySelectorAll('select')[i].focus({preventScroll:true}); });
       };
-      selectField('記録', [['all','すべての記録'], ...['1','2','3','side0','side1','side2','love'].map(s => [s, api.slotName(s)])], slot, v => { slot = v; });
+      selectField('記録', [['all','すべての記録'], ...['1','2','3','side0','side1','side2','love','rain'].map(s => [s, api.slotName(s)])], slot, v => { slot = v; });
       selectField('期間', [['1','今日'],['7','過去7日'],['30','過去30日'],['90','過去90日']], days, v => { days = Number(v); });
       if (stats) {
         const cards = add(page, 'section', 'pv-cards'); cards.setAttribute('aria-label', '集計');

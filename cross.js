@@ -88,15 +88,15 @@ const Cross=(()=>{
   if(trial.requires&&!state.pressed.includes(card))return 'press';
   return card!==trial.disputed?'statement':id===trial.proof?'strike':'wrong';
  }
- const isLove=()=>view==='love';
- const game=()=>isLove()?Love.record():g;
+ const special=()=>view==='love'?Love:view==='rain'?Rain:null;
+ const game=()=>special()?.record()??g;
  function setting(){
-  if(isLove())return Love.trial();
+  if(special())return special().trial();
   const t=storyTrial(g.c,g.v,current(),fieldCases[g.c]);
   return {...t,name:cast[anchor()],theme:'第'+(g.c+1)+'話　'+ep[g.c],art:[1+Math.floor(g.c/2),g.c%2]};
  }
  function refresh(){
-  if(isLove())Love.update();else commit();
+  if(special())special().update();else commit();
  }
  function art(n,cl){
   return `<div class="challenger ${cl}"><i class="newPose" style="background-image:url(assets/rebuttal.webp);background-position:${n%2*100}% ${n<2?0:100}%"></i></div>`;
@@ -109,13 +109,13 @@ const Cross=(()=>{
   const mode=hit?'impactTurn':counter?'counterPose':s.reading?'second':'';
   const player=hit?art(r.lead,'heroic'):expression(0,1-r.lead,counter?1:0,'heroic');
   const other=t.art?expression(t.art[0],t.art[1],hit||s.reading?1:0,'accused'):art(hit||s.reading?3:2,'accused');
-  const heart=talk&&isLove()&&r.round<2;
+  const heart=talk&&view==='love'&&r.round<2;
   const tabs=s.order.map((n,i)=>bt('xLine:'+i,`${i+1}${heart&&n===0?r.hearts.includes(r.round)?' ♥':' ♡':s.pressed.includes(n)?' ✓':''}`,'','lineTab'+(s.index===i?' chosen':''))).join('');
-  const top=isLove()?Love.header('恋文裁判'):header('証言対決');
+  const top=special()?special().header(view==='rain'?'恋文裁判Ⅱ':'恋文裁判'):header('証言対決');
   const aide=hit?'提示　'+t.facts[phase==='strike'?t.proof:t.counter[1]][0]:counter?'別の証拠で反論をくつがえそう':t.requires?'気になる証言を揺さぶり、証拠を示そう':'証拠と食い違う証言を選ぼう';
-  const controls=hit?gold('xNext',phase==='strike'&&t.counter?'相手の反論を聞く':'返事を聞く','play'):counter?gold('xEvidence','反論に証拠を示す','lens'):`${bt('xPress',s.reading?'元の証言':s.pressed.includes(id)?'追加証言':'揺さぶる','book')}${gold('xEvidence','証拠を示す','lens')}${isLove()?bt('xAdvice','相談する','heart'):bt('empathy','共感する','heart')}`;
+  const controls=hit?gold('xNext',phase==='strike'&&t.counter?'相手の反論を聞く':'返事を聞く','play'):counter?gold('xEvidence','反論に証拠を示す','lens'):`${bt('xPress',s.reading?'元の証言':s.pressed.includes(id)?'追加証言':'揺さぶる','book')}${gold('xEvidence','証拠を示す','lens')}${special()?bt('xAdvice','相談する','heart'):bt('empathy','共感する','heart')}`;
   const arrow=(n,to,label)=>talk?`<button data-act="xLine:${to}" class="quoteArrow" aria-label="${label}">${n}</button>`:'';
-  draw(isLove()?still('hall0',0):pics[g.c],top+`<section class="debate hearingDesk ${mode}">
+  draw(special()?still('hall0',0):pics[g.c],top+`<section class="debate hearingDesk ${mode}">
    <div class="courtRibbon"><b>${t.theme}</b><div class="confidence" aria-label="説得力 ${s.trust} / 3">説得力　${'◆'.repeat(s.trust)}<span>${'◇'.repeat(3-s.trust)}</span></div></div>
    <div class="showFaces ${r.lead?'swap':''}">${player}${other}<div class="divide"></div>
    <div class="opNames"><span>${cast[r.lead]}</span><span>${t.name}</span></div>
@@ -123,7 +123,7 @@ const Cross=(()=>{
    <div class="courtQuote">${arrow('‹',(s.index+2)%3,'前の証言')}<div aria-live="polite"><div class="whoLine"><b>${hit?cast[r.lead]:t.name}</b><small>${tag}</small>${talk?`<div class="numbered">${tabs}</div>`:''}</div><p>${words}</p></div>${arrow('›',(s.index+1)%3,'次の証言')}</div>
    <div class="courtTip">${aide}</div>
    <div class="actions">${controls}</div>
-   <div class="minor">${heart&&id===0&&s.pressed.includes(id)?chip('loveWhisper','内緒の証言','heart'):''}${talk&&!isLove()?chip('investigate','現場へ戻る')+(g.c<3?chip('reason','今の情報で推理へ'):''):''}${!hit?chip('xNotes','証言記録','book'):''}</div>
+   <div class="minor">${heart&&id===0&&s.pressed.includes(id)?chip('loveWhisper','内緒の証言','heart'):''}${talk&&!special()?chip('investigate','現場へ戻る')+(g.c<3?chip('reason','今の情報で推理へ'):''):''}${!hit?chip('xNotes','証言記録','book'):''}</div>
   </section>`,'dusk stand');
  }
  function register(state,t){
@@ -160,7 +160,7 @@ const Cross=(()=>{
  }
  function act(a,i){
   if(!a.startsWith('x'))return false;
-  if(!(isLove()?Love.record()?.phase==='trial':view==='play'&&g?.stage==='battle')||pop.open&&a==='xLine')return true;
+  if(!(special()?special().record()?.phase==='trial':view==='play'&&g?.stage==='battle')||pop.open&&a==='xLine')return true;
   const r=game(),s=r.cross,t=setting();
   if(!s)return true;
   switch(a){
@@ -169,7 +169,7 @@ const Cross=(()=>{
     if(s.phase!=='testimony')break;
     const id=s.order[s.index];s.reading=!s.reading;
     if(!s.pressed.includes(id))s.pressed.push(id);
-    if(id===t.disputed&&!isLove())g.detail=true;
+    if(id===t.disputed&&!special())g.detail=true;
     orchestra.cue(s.reading?'press':'paper');refresh();break;
    }
    case 'xEvidence':exhibit(null);break;
@@ -180,7 +180,7 @@ const Cross=(()=>{
    case 'xNext':
     if(s.phase==='strike'&&t.counter){s.phase='counter';orchestra.cue('shock');refresh();break}
     if(s.phase!=='strike'&&s.phase!=='answer')break;
-    if(isLove())Love.won();else{orchestra.cue('warm');commit({heard:true,verify:false,method:'proof',pressed:false,objection:false})}
+    if(special())special().won();else{orchestra.cue('warm');commit({heard:true,verify:false,method:'proof',pressed:false,objection:false})}
     break;
   }
   return true;

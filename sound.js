@@ -86,5 +86,24 @@ const orchestra=(()=>{
   case 'warm':phrase([523,659,784],.14,.13);break
   }
  }
- return {score,cue,volume,phrase,syncPause,get levels(){return [bgm,se]},get status(){return [ctx?.state,playing?.track,bank.size]}};
+ let monitor=null;
+ function stopMonitor(){
+  if(!monitor)return;
+  const {source}=monitor;
+  source.onended=null;source.stop();source.disconnect();monitor=null;
+  if(location.protocol==='file:'&&playing)playing.volume=bgm;
+  if(ctx)master.gain.setTargetAtTime(bgm,ctx.currentTime,.13);
+ }
+ function listen(data,rate,done){
+  stopMonitor();
+  if(!se||!ctx||ctx.state==='closed')return false;
+  const source=ctx.createBufferSource(),buffer=ctx.createBuffer(1,data.length,rate);
+  buffer.copyToChannel(data,0);source.buffer=buffer;source.connect(fx);
+  clearTimeout(duckTimer);
+  if(location.protocol==='file:'&&playing)playing.volume=bgm*.1;
+  master.gain.setTargetAtTime(bgm*.08,ctx.currentTime,.03);
+  source.onended=()=>{stopMonitor();done()};
+  monitor={source};source.start();return true;
+ }
+ return {score,cue,volume,phrase,syncPause,listen,stopMonitor,get levels(){return [bgm,se]},get status(){return [ctx?.state,playing?.track,bank.size]}};
 })();

@@ -11,7 +11,7 @@ const gold=(a,t,i,d)=>bt(a,t,i,'btn gold',d), chip=(a,t,i)=>bt(a,t,i,'chip');
 const dots=()=>Array.from({length:18},(_,i)=>`<i class="glow" style="left:${(i*13)%96}%;top:${(i*87)%97}%;animation-delay:-${i*1.32}s"></i>`).join('');
 function draw(pic,body,css='dusk'){
  scene.innerHTML='';scene.dataset.pic=pic||'';
- const track=view==='love'?Love.track():view==='play'&&g?.stage==='battle'&&!g.walk&&!g.under&&(!g.heard||g.verify)&&['counter','strike','answer'].includes(g.cross?.phase)?'pursuit':Burrow.active()?(g.cellar.victory?'friends':g.cellar.fight?(Cellar.enemy(g.cellar).boss?'moonrise':'trial'):'mystery'):!g||['prologue','first','founding','hub'].includes(g.stage)?'sunset':g.stage==='battle'&&g.heard&&!g.objection?'friends':['battle','timeline','reason','hearing'].includes(g.stage)?'trial':g.stage==='end'&&g.end==='BAD'?'mystery':['end','after','final'].includes(g.stage)?'friends':'mystery';
+ const track=view==='rain'?Rain.track():view==='love'?Love.track():view==='play'&&g?.stage==='battle'&&!g.walk&&!g.under&&(!g.heard||g.verify)&&['counter','strike','answer'].includes(g.cross?.phase)?'pursuit':Burrow.active()?(g.cellar.victory?'friends':g.cellar.fight?(Cellar.enemy(g.cellar).boss?'moonrise':'trial'):'mystery'):!g||['prologue','first','founding','hub'].includes(g.stage)?'sunset':g.stage==='battle'&&g.heard&&!g.objection?'friends':['battle','timeline','reason','hearing'].includes(g.stage)?'trial':g.stage==='end'&&g.end==='BAD'?'mystery':['end','after','final'].includes(g.stage)?'friends':'mystery';
  orchestra.score(track);
  if(pic?.startsWith('@')){scene.innerHTML=unpack(pic);pic=null}
  if(pic?.startsWith('chapter')){scene.innerHTML=chapterImage(Number(pic.slice(7)));pic=null}
@@ -39,6 +39,9 @@ document.addEventListener('input',e=>{
  if(el.dataset.volume){orchestra.volume(el.dataset.volume,Number(el.value)/100);el.nextElementSibling.textContent=el.value+'%'}
 });
 document.addEventListener('change',e=>{if(e.target.dataset.volume==='se')orchestra.cue('clue')});
+pop.addEventListener('close',()=>{
+ if(view==='rain'&&pop.querySelector('[data-volume]'))Rain.syncCaptions();
+});
 let g=null,slot=-1,draft={lead:0,name:''},view='',pending=null;
 const key=n=>'afterschool.mystery.v1.'+n, slots=[0,1,2];
 function read(i){
@@ -48,7 +51,7 @@ function save(){
  if(!g||slot<0)return false;
  try{g.time=Date.now();localStorage.setItem(key(slot),JSON.stringify(g));return true}catch{toast('保存できません。ブラウザの保存設定をご確認ください。');return false}
 }
-const RELEASE='1.8.0';
+const RELEASE='1.9.0';
 function chapterImage(i){
  return `<div class="chapterArt" style="background-image:url(assets/key${Math.floor(i/2)}.jpg);background-position:center ${i%2?'bottom':'top'}"></div>`;
 }
@@ -66,13 +69,13 @@ function title(){
  draw(c<0?'titleFinal':'chapter'+c,`${dots()}<div class="titletools">${soundButton()}${chip('help','遊び方','book')}${chip('parents','保護者','family')}</div>
  <div class="homebox arrive"><div><h1 class="logo">${icon('paw')}放課後<span>ミステリー</span>クラブ${icon('lens')}</h1>
  <div class="en">After School Mystery Club</div><p class="tag">謎を解くたび、仲間が増える。</p></div>
- <div class="start">${caption?`<div class="currentCase">${caption}</div>`:''}${resume?gold('load','つづきから','book')+bt('new','はじめから','paw'):gold('new','はじめから','paw')+bt('load','つづきから','book','btn',true)}${bt('loveOpen','特別編　恋文裁判','heart','btn letterLink')}${unlocked?bt('another','アナザーストーリー','heart'):''}</div></div>
+ <div class="start">${caption?`<div class="currentCase">${caption}</div>`:''}${resume?gold('load','つづきから','book')+bt('new','はじめから','paw'):gold('new','はじめから','paw')+bt('load','つづきから','book','btn',true)}${bt('romance','恋文裁判　Ⅰ・Ⅱ','heart','btn letterLink')}${unlocked?bt('another','アナザーストーリー','heart'):''}</div></div>
  ${bt('version','全10話　◆　テストプレイ版　Ver. '+RELEASE,'','colophon')}`,'home');
 }
 function releaseNotes(){
  modal('バージョン情報',`<div class="over">TEST PLAY　／　Ver. ${RELEASE}</div><h3>放課後ミステリークラブ</h3>
  <p class="leadline">全10話に各3通りの真相。登場人物と過ごした放課後を、事件図鑑に残せます。</p>
- <div class="list"><div class="item"><span><b>Ver. 1.8.0　／　恋文裁判　きみに届く前に</b>独立した特別編を追加。星見祭の返事を巡る三人の証言と二つの結末。♡の証言を揺さぶると、内緒の話も聞けます。本編全10話でも、一言ずつ証言を揺さぶって矛盾を指摘できます。第6話からは相手が再反論します。</span></div><div class="item"><span><b>Ver. 1.7.0　／　最後の拍手</b>学園と地下を小さなソルとセレナが歩きます。地下の通路でネズミとばったり！　勝負の後は移動を再開できます。装備の比較と大技の予告を強化。宝箱25個で秘密の後日談が開きます。</span></div><div class="item"><span><b>Ver. 1.6.1　／　金の宝箱</b>各階にひとつ、アクセサリーが入った金の宝箱を追加。武器と一緒に装備できます。クリアした階は「宝箱を探す」で再戦せずに探索できます。</span></div><div class="item"><span><b>Ver. 1.6.0　／　星降る庭の探検隊</b>地下が全５階に。部員とチームを組み、19種類のネズミに挑もう。階の主は第二形態に変身！　装備の特殊効果、呪文、専用曲を追加し、レベル上限を30に拡張しました。</span></div><div class="item"><span><b>Ver. 1.5.0　／　四季の学園マップ</b>部室や調査先から、六つの場所へ。生徒に話しかけて証言や後日談を聞き、中庭のスミレと四季の写真を集めよう。終章では好きな季節を歩けます。噴水の下には、ネズミたちの地下迷路が……？</span></div><div class="item"><span><b>Ver. 1.4.0　／　保護者の手帳</b>本編・短編のプレイ時間と進行履歴をこのブラウザに自動で記録。タイトルの「保護者」から日別・話別に確認できます。</span></div><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
+ <div class="list"><div class="item"><span><b>Ver. 1.9.0　／　恋文裁判Ⅱ　雨上がりの「はい」</b>学園祭で突然、公認カップルにされた二人。証言を組み合わせ、放送に混じった音を聴き比べて真相を解こう。音を出せないときは波形と字幕で遊べます。新しい結末は２通り。</span></div><div class="item"><span><b>Ver. 1.8.0　／　恋文裁判　きみに届く前に</b>独立した特別編を追加。星見祭の返事を巡る三人の証言と二つの結末。♡の証言を揺さぶると、内緒の話も聞けます。本編全10話でも、一言ずつ証言を揺さぶって矛盾を指摘できます。第6話からは相手が再反論します。</span></div><div class="item"><span><b>Ver. 1.7.0　／　最後の拍手</b>学園と地下を小さなソルとセレナが歩きます。地下の通路でネズミとばったり！　勝負の後は移動を再開できます。装備の比較と大技の予告を強化。宝箱25個で秘密の後日談が開きます。</span></div><div class="item"><span><b>Ver. 1.6.1　／　金の宝箱</b>各階にひとつ、アクセサリーが入った金の宝箱を追加。武器と一緒に装備できます。クリアした階は「宝箱を探す」で再戦せずに探索できます。</span></div><div class="item"><span><b>Ver. 1.6.0　／　星降る庭の探検隊</b>地下が全５階に。部員とチームを組み、19種類のネズミに挑もう。階の主は第二形態に変身！　装備の特殊効果、呪文、専用曲を追加し、レベル上限を30に拡張しました。</span></div><div class="item"><span><b>Ver. 1.5.0　／　四季の学園マップ</b>部室や調査先から、六つの場所へ。生徒に話しかけて証言や後日談を聞き、中庭のスミレと四季の写真を集めよう。終章では好きな季節を歩けます。噴水の下には、ネズミたちの地下迷路が……？</span></div><div class="item"><span><b>Ver. 1.4.0　／　保護者の手帳</b>本編・短編のプレイ時間と進行履歴をこのブラウザに自動で記録。タイトルの「保護者」から日別・話別に確認できます。</span></div><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
  <div class="item"><span><b>証言と証拠の照合</b>証拠を選ぶと中身を確認できます。推理を伝える前に、選び直したい答えだけ修正できます。</span></div>
  <div class="item"><span><b>第6話からの時系列推理</b>手帳を頼りに出来事を並べましょう。第9話からは必要な手順も一つ増えます。</span></div></div>
  <div class="actions">${gold('close','閉じる')}</div>`);
@@ -125,8 +128,9 @@ function common(action,i){
 document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-act]');if(!el||el.disabled)return;
  const [action,id]=el.dataset.act.split(':'),i=Number(id);
- orchestra.cue(['next','further','claim'].includes(action)?'paper':'click');
- if(!common(action,i)&&!Love.act(action,i)&&!Cross.act(action,i)&&!anotherAct(action,i)&&g&&view!=='love')act(action,i);
+ if(view==='rain'&&action==='sound')Rain.clearSound();
+ if(action!=='rainPlay')orchestra.cue(['next','further','claim'].includes(action)?'paper':'click');
+ if(!common(action,i)&&!Rain.act(action,i)&&!Love.act(action,i)&&!Cross.act(action,i)&&!anotherAct(action,i)&&g&&view!=='love'&&view!=='rain')act(action,i);
 })
 
 function prologue(){
@@ -189,12 +193,13 @@ function act(a,i){
 function getLines(){return g.stage==='prologue'?prologue():g.stage==='founding'?founding():g.stage==='after'?afterLines():intro()}
 document.addEventListener('keydown',e=>{
  if(Walk.shown()||Family.visible()||!['Enter',' '].includes(e.key)||e.repeat||pop.open||document.activeElement!==document.body)return;
- const advance=$('[data-act=next],[data-act=sideNext],[data-act=further],[data-act=listen],[data-act=floor],[data-act=xNext],[data-act=loveNext]');
+ const advance=$('[data-act=next],[data-act=sideNext],[data-act=further],[data-act=listen],[data-act=floor],[data-act=xNext],[data-act=loveNext],[data-act=rainNext]');
  if(advance){e.preventDefault();advance.click()}
 });
 title();
 if(location.hash==='#parents')Family.open();
 else if(location.hash==='#love')Love.act('loveOpen');
+else if(location.hash==='#rain')Rain.act('rainOpen');
 
 const current=()=>cases[g.c], variant=()=>current().variants[g.v],anchor=()=>current().ids[0];
 const skills=['観察','聞き取り','音の分析','記録の照合','矛盾の整理','聞き込み','現場検証','直感','状況整理','心情理解','機器の検証','足跡の確認','記録照会','実験'];
@@ -212,7 +217,7 @@ function hub(final=false){
  <h2>${final?'放課後は、ここで。':`<small>第 ${g.c+1} 話</small>${ep[g.c]}`}</h2>
  <p>${final?ending:note}</p>
  <div class="people">${members()}</div><p class="hint">部員を選ぶと会話できます</p>
- <div class="campus">${chip('loveOpen','恋文裁判','heart')}${Cellar.allChests(g.cellar)?chip('burEncore:0','最後の拍手','book'):''}${g.starMedal?bt('burMedal',Burrow.portrait('medal')+'星祭りのメダル','','chip prizeChip'):''}${g.moonBell?bt('burPrize',Burrow.portrait('bell')+'月灯りの鈴','','chip prizeChip'):''}${chip('sumire','学園の友人　スミレ','heart')}</div>${photo?chip('photo','最初の５人の写真','paw'):''}${guests.length?chip('letters','届いた手紙　'+guests.length+'通','heart'):''}
+ <div class="campus">${chip('romance','恋文裁判 Ⅰ・Ⅱ','heart')}${Cellar.allChests(g.cellar)?chip('burEncore:0','最後の拍手','book'):''}${g.starMedal?bt('burMedal',Burrow.portrait('medal')+'星祭りのメダル','','chip prizeChip'):''}${g.moonBell?bt('burPrize',Burrow.portrait('bell')+'月灯りの鈴','','chip prizeChip'):''}${chip('sumire','学園の友人　スミレ','heart')}</div>${photo?chip('photo','最初の５人の写真','paw'):''}${guests.length?chip('letters','届いた手紙　'+guests.length+'通','heart'):''}
  <div class="actions">${bt('campMap','学園マップ','map')}${final?bt('another','アナザーストーリー','heart')+bt('album','事件図鑑','book')+gold('loop','次の周へ','paw'):gold('depart','調査に出る','lens')}</div></section>`,'clubbg');
 }
 function supportMode(n){

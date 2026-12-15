@@ -1,6 +1,6 @@
 (function (root) {
   "use strict";
-  const slots = /^(1|2|3|love|side[0-2])$/;
+  const slots = /^(1|2|3|love|rain|side[0-2])$/;
   function summarize(data, options) {
     options = options || {};
     const days = [1, 7, 30, 90].includes(options.days) ? options.days : 7;

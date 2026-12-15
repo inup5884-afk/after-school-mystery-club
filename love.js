@@ -269,6 +269,6 @@ const Love=(()=>{
   }
   return true;
  }
- return {act,record,update,trial,won,header,track,records,trials};
+ return {act,record,update,trial,won,header,track,records,trials,load};
 })();
 if(typeof module!=='undefined')module.exports=Love;

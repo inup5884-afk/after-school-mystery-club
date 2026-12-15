@@ -31,7 +31,7 @@ function warm(...files){
  }
 }
 function preload(){
- if(!g||g.walk)return;
+ if(view==='love'||!g||g.walk)return;
  const c=g.c;
  if(['prologue','founding','first'].includes(g.stage)){warm('chapter0','duoFinal','key0');return}
  if(['final','hub'].includes(g.stage)){warm('key'+Math.floor(c/2),'chapter'+(c+1));return}
@@ -59,22 +59,23 @@ function expression(sheet,row,expression,css){
  return `<div class="challenger ${css}"><i style="background-image:url(assets/duel${sheet}.jpg);background-position:${expression*50}% ${row*100}%"></i></div>`;
 }
 function showdown(){
- const v=variant(),id=anchor(),push=!!g.objection,heard=g.heard&&!push,press=!!g.pressed&&!g.heard;
- const mode=push?'impactTurn':heard?'honest':press?'second':'';
- const player=expression(0,1-g.lead,heard?2:push?1:0,'heroic');
- const other=expression(1+Math.floor(g.c/2),g.c%2,heard?2:(push||press)?1:0,'accused');
+ if(!g.heard||g.verify)return Cross.show();
+ const v=variant(),id=anchor(),push=!!g.objection; // Older saves may be paused on the original rebuttal.
+ const mode=push?'impactTurn':'honest';
+ const player=expression(0,1-g.lead,push?1:2,'heroic');
+ const other=expression(1+Math.floor(g.c/2),g.c%2,push?1:2,'accused');
  const reprise=g.method==='care';
- const tag=push?'反証':heard?'本音':press?'追加証言':'証言';
- const words=push?`「${v.facts[v.proof][0]}」を見て。${fieldCases[g.c].variants[g.v][4]}`:heard?revision():press?v.detail:v.say[0];
- const controls=push?gold('listen','返事を聞く','heart'):heard?g.c>=3&&reprise?gold('evidence','本音を証拠で確かめる','lens'):gold('reason',g.c===6&&!g.verdict?'公開審議へ':g.c>=5&&!g.rebuilt?'時系列を組み立てる':'推理に進む','play'):bt('detail',press?'証言に戻る':'詳しく聞く','book')+gold('evidence','証拠を照合','lens')+bt('empathy','共感する','heart');
+ const tag=push?'反証':'本音';
+ const words=push?`「${v.facts[v.proof][0]}」を見て。${fieldCases[g.c].variants[g.v][4]}`:revision();
+ const controls=push?gold('listen','返事を聞く','heart'):g.c>=3&&reprise?gold('evidence','本音を証拠で確かめる','lens'):gold('reason',g.c===6&&!g.verdict?'公開審議へ':g.c>=5&&!g.rebuilt?'時系列を組み立てる':'推理に進む','play');
  const whom=push?g.lead:id;
  draw(pics[g.c],header('証言対決')+`<section class="debate ${mode}">
  <div class="showFaces ${g.lead===1?'swap':''}">${player}${other}<div class="divide"></div>
  <div class="opNames"><span>${cast[g.lead]}</span><span>${cast[id]}</span></div>
- <strong class="shout">${push?'そこが矛盾だ！':heard?'話してくれて、ありがとう。':press?'もう少し、聞かせて。':''}</strong></div>
+ <strong class="shout">${push?'そこが矛盾だ！':'話してくれて、ありがとう。'}</strong></div>
  <div class="quote"><div><b>${cast[whom]}</b><small>◆　${tag}</small></div><p>${words}</p></div>
  <div class="actions">${controls}</div>
- <div class="minor">${g.heard?'':chip('investigate','調査に戻る')+(g.c<3?chip('reason','今の情報で推理へ'):'')}</div></section>`,'dusk stand');
+ </section>`,'dusk stand');
 }
 const hearingPoints=[
  ['十二番には白紙が一枚だけです。署名した紙を紛失したと認めてください。',1,'その白紙からはみ出しているのは、今日の承認印です。奥にもう一枚ある。','相談者の名前が載った可能性があります。どうやって決議だけを確認しますか？',['原本を全員に回す','先生だけが原本を確認し、名前を伏せて読む','名前ごと廊下に掲示する'],1,'必要なのは決議の確認ですね。名前を知る必要はありません。'],

@@ -11,11 +11,16 @@ const Family=(()=>{
   after:'解決編に到達',end:'事件の結末を記録',final:'終章に到達'
  };
  const shortLabels={intro:'短編の始まり',investigate:'現場を調査',deduce:'推理に挑戦',choose:'結末を選択',end:'短編の結末に到達'};
- const slotName=s=>s.startsWith('side')?'短編・'+cast[perspectives[Number(s.slice(-1))].id]:'記録 0'+s;
- const chapterName=(c,s)=>s.startsWith('side')?perspectives[Number(s.slice(-1))].title:
+ const slotName=s=>s==='love'?'特別編・恋文裁判':s.startsWith('side')?'短編・'+cast[perspectives[Number(s.slice(-1))].id]:'記録 0'+s;
+ const chapterName=(c,s)=>s==='love'?'恋文裁判':s.startsWith('side')?perspectives[Number(s.slice(-1))].title:
   c===0?'序章　クラブ結成':c===11?'終章　放課後の部室':`第${c}話　${ep[c-1]}`;
  let previous=null;
  function snapshot(){
+  if(view==='love'){
+   const r=Love.record();
+   return r?{slot:'love',round:0,chapter:0,stage:r.phase,clues:r.seen.length,
+    label:({intro:'特別編の始まり',search:'証拠を調査',trial:'証言を検証',question:'議長の質問',scene:'事実を確認',decision:'結末を選択',ending:'後日談',extra:'二人の追伸',done:'特別編をクリア'})[r.phase]}:null;
+  }
   if(view==='another'&&sideGame){
    return {slot:'side'+sideGame.id,chapter:0,round:0,stage:sideGame.phase,
     label:shortLabels[sideGame.phase],clues:sideGame.seen.length};
@@ -43,7 +48,7 @@ const Family=(()=>{
   else if(next.chapter!==prev.chapter||next.stage!==prev.stage)action=next.label;
   if(next.chapter===prev.chapter&&next.round===prev.round){
    if(next.asked>prev.asked)action=`証言を記録（${next.asked}/3）`;
-   else if(next.clues>prev.clues)action=`手がかりを発見（${next.clues}/3）`;
+   else if(next.clues>prev.clues)action=`手がかりを発見（${next.clues}/${next.slot==='love'?8:3}）`;
    else if(next.extra&&!prev.extra)action='再証言を記録';
    else if(next.inspected>prev.inspected)action='追加の現場を調査';
    else if(next.heard&&!prev.heard)action='対決で本音を聞いた';

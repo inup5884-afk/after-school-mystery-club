@@ -1,0 +1,222 @@
+/* 星見祭・恋文裁判 */
+.letterLink:after{background:linear-gradient(168deg,#a83b5a,#602048);box-shadow:inset 0 0 0 2px #6a2239,inset 0 0 0 3px #ffdab481}
+.letterLink .ico,[data-act=loveOpen].chip .ico,.letterHead .label .ico{color:#ffc2c5}
+#scene.loveStage:after{background:radial-gradient(ellipse at 75% 35%,#a1475d55,transparent 53%),radial-gradient(ellipse at 11% 100%,#342053,transparent 68%),linear-gradient(117deg,#12102c,#2a162e 79%,#281332)}
+#scene.loveStage:before{content:'';position:absolute;inset:0;background:radial-gradient(circle,#ffe1b199 .8px,transparent 1.5px) 20px 0 / 167px 117px,radial-gradient(circle,#f7d8ed99 .8px,transparent 1.6px) 0 0 / 105px 191px;opacity:.54;z-index:1}
+#app:has(.letterHead){padding-block:max(15px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-bottom));gap:12px}
+.loveArt{aspect-ratio:16/9;width:100%;background-image:url(assets/loveScenes.webp);background-size:200% 200%;background-repeat:no-repeat}
+.loveCover,.sceneCrop{position:relative;overflow:hidden;border:1px solid #f7c18e;box-shadow:0 12px 40px #1004199c}
+.loveCover{margin:auto;width:min(1310px,100%);display:grid;grid-template-columns:56% 44%;background:linear-gradient(135deg,#190f32 40%,#481935 100%);align-items:center}
+.loveCover:after,.sceneCrop:after{content:'';pointer-events:none;position:absolute;inset:6px;border:1px solid #ffd6a282}
+.loveCover .loveArt{height:auto;position:relative}
+.loveCover .loveArt:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 80%,#23102cbd)}
+.loveCopy{padding:clamp(24px,3vw,54px) 16px;text-align:center}
+.loveCopy small{color:#ffd8a2;font-size:15px;letter-spacing:.4em}
+.loveCopy small:before,.loveCopy small:after{content:'✦';padding:0 9px}
+.loveCopy h1{font-size:clamp(52px,6.8vw,94px);line-height:1.3;letter-spacing:.045em;color:#fff3d6;text-shadow:0 3px #a92f56,0 0 27px #f36c8c90}
+.loveCopy h1:first-letter{color:#ffadba}
+.loveCopy h2{font-size:clamp(20px,2vw,29px);letter-spacing:.33em;color:#ffbcc9;line-height:1.55;margin-left:.33em}
+.loveCopy p{font:600 clamp(15px,1.3vw,19px)/1.9 var(--serif);margin:1.5em auto}
+.loveCopy .letterNote{font:500 13px var(--sans);color:#eed5cd;margin:1.5em auto 0}
+.loveCopy .btn{min-width:144px}
+.letterNovel{width:min(100%,1020px,max(550px,calc(166svh - 520px)));margin:auto}
+.sceneCrop{z-index:1}
+.letterLine{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;text-align:left;color:var(--ink);background:linear-gradient(128deg,#ffefd8,#fffaf1 36%,#ffefe7);border:1px solid #ebba94;padding:14px clamp(17px,3vw,44px);font:600 clamp(17px,1.5vw,23px)/1.72 var(--serif);min-height:8em;box-shadow:inset 0 0 0 4px #fff3ea,inset 0 0 0 5px #d79c90}
+.letterLine b{display:block;letter-spacing:.08em;color:var(--wine);margin-bottom:.26em}
+.letterLine small{align-self:flex-end;color:var(--wine)}
+.letterLine:enabled:is(:hover,:active){transform:none;filter:brightness(1.02)}
+.letterNovel .spread,.finishLetter .actions{margin-top:12px}
+.finishLetter .paper{border-radius:0;padding:16px 24px}
+.finishLetter h2{margin-bottom:4px}
+.evidenceStack .list{margin-bottom:12px}
+.caseFile{display:flex;align-items:center;gap:16px;padding:13px 18px;color:var(--ink);border:1px solid #b58571;background:#fffaf2;box-shadow:0 3px 0 #a9807217;text-align:left}
+.caseFile b{font:700 clamp(17px,2vw,22px) var(--serif)}
+.caseFile span{font:italic 700 20px Georgia;color:var(--wine)}
+.caseFile small{margin-left:auto;color:var(--wine)}
+.caseFile.read{background:#f2e3dc;box-shadow:none}
+.letterQuestion .list{margin-top:22px}
+.letterQuestion .item{color:var(--wine);font-size:18px}
+.envelope{width:min(90%,420px);aspect-ratio:1.78;margin:36px auto;position:relative;background:linear-gradient(150deg,#b7d3ec 49.5%,#7699c5 50%,#bedbf4 50.5%);box-shadow:inset 0 0 0 1px #577290,1px 9px 16px #44213e35;transform:rotate(-4deg);container-type:inline-size}
+.flap{position:absolute;inset:0;filter:drop-shadow(0 2px 2px #45597e88)}
+.flap:before{content:'';position:absolute;inset:0;background:linear-gradient(154deg,#deefff,#a8ccea);clip-path:polygon(0 0,100% 0,50% 61%)}
+.envelope button{position:absolute;line-height:1;display:grid;place-items:center;font-family:Georgia,serif;min-width:38px;min-height:39px}
+.inkNumber{top:4%;right:3%;width:15%;height:31%;color:#1c3258;font-size:11cqw}
+.sealStar{color:#ffda68;top:2%;right:17%;width:17%;height:30%;font-size:16cqw;isolation:isolate;text-shadow:0 1px 0 #fff5b8,0 2px 1px #955026;-webkit-text-stroke:1px #be7730}
+.sealStar:before{content:'';position:absolute;width:1cqw;height:9cqw;top:32%;background:#23385e;z-index:-1;transform:rotate(4deg)}
+.sealWax{top:44%;left:42%;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(at 25% 20%,#ec6865,#97253b 58%,#c85964);color:#ffaf9c;font-size:8cqw;box-shadow:0 3px 6px #28132e77,inset 0 0 0 4px #8d183a,inset 0 0 0 6px #eb8269}
+/* 証言と反論 */
+.hearingDesk{padding-top:0;max-width:1110px}
+.courtRibbon,.whoLine,.numbered,.proofDesk .slips{display:flex;align-items:center}
+.courtRibbon{width:100%;justify-content:space-between;gap:7px;padding:7px 14px;background:linear-gradient(105deg,#782749,#341733);font:700 clamp(15px,1.35vw,18px) var(--serif);letter-spacing:.07em}
+.confidence{color:#ffdda1;white-space:nowrap;font:600 14px var(--sans)}
+.confidence span{color:#cf9ab3}
+.hearingDesk .showFaces{height:clamp(192px,calc(100svh - 406px),min(36vw,389px));overflow:hidden}
+.hearingDesk .challenger{justify-content:center;container-type:size}
+.hearingDesk .challenger i.newPose{background-size:200% 200%;aspect-ratio:1.5;min-width:100%;height:auto;width:max(100cqw,150cqh);translate:none}
+.hearingDesk .shout{bottom:11%}
+.hearingDesk.impactTurn .shout{bottom:11%;font-size:clamp(31px,4.45vw,65px)}
+.courtQuote{display:flex;align-items:stretch;align-self:stretch;justify-content:center;background:linear-gradient(108deg,#311733,#241736 62%,#331b43);border-bottom:1px solid #e6b776}
+.courtQuote>[aria-live]{flex:1;max-width:940px;min-height:132px;padding:10px 22px 12px}
+.whoLine{gap:14px;color:var(--gold);min-height:37px}
+.whoLine b{font:700 20px var(--serif);letter-spacing:.08em}
+.whoLine small{font-size:14px;color:#ffbbc6}
+.numbered{gap:6px;margin-left:auto}
+.lineTab{width:51px;min-height:37px;color:#ffe0b8;border:1px solid #c59683;background:#1d112a}
+.lineTab.chosen{background:#ffdf98;color:var(--ink)}
+.courtQuote p{font:600 clamp(18px,1.6vw,23px)/1.53 var(--serif);margin-top:6px}
+.quoteArrow{width:6.7%;min-width:42px;font:400 46px Georgia;color:var(--gold);background:#110a2080}
+.quoteArrow:hover{background:#8d3459}
+.courtTip{color:#ffe0b2;text-align:center;font-size:15px;padding:8px}
+.hearingDesk .minor:empty{display:none}
+.amended{margin-top:8px;padding-top:7px;border-top:1px dashed #cc9887;color:#842547}
+.evidenceClaim{background:#fffaf2;border-left:4px solid var(--wine);padding:12px 16px;margin:12px auto;font-weight:600}
+.proofDesk .slips{flex-wrap:wrap;gap:8px;margin:12px auto}
+.proofDesk .slip{padding:8px 14px;border:1px solid #af8065;border-radius:3px;background:#fff7ee}
+.proofDesk .selected{color:#fff4d9;background:#812b4d}
+.proofDesk .excerpt{min-height:88px}
+
+@media(max-width:1040px){
+ .loveCover{grid-template-columns:52% 48%}
+ .loveCopy p{font-size:15px}
+ .loveCopy .btn{padding-inline:17px;font-size:16px;min-width:0}
+ .loveCover .loveArt{height:auto}
+}
+@media(max-width:800px) and (orientation:portrait){
+ .loveCover{display:block;max-width:640px}
+ .loveCover .loveArt:after{background:none}
+ .loveCopy{padding:22px 11px}
+ .loveCopy h1{font-size:clamp(52px,13vw,75px)}
+ .loveCopy p{margin:1em auto}
+ .finishLetter .paper h2{font-size:21px}
+}
+@media(max-width:740px){
+ .letterHead .row{gap:3px}
+ .letterHead .label{padding:6px 12px}
+ .letterHead .chip{padding-inline:10px}
+ .loveCopy p{font-size:clamp(13px,3.6vw,16px)}
+ .loveCopy small{letter-spacing:.2em}
+ .loveCopy .letterNote{font-size:12px}
+ .letterLine{min-height:10.2em}
+ .letterLine small{font-size:11px}
+ .caseFile{gap:10px;padding:12px 10px}
+ .hearingDesk .courtRibbon{font-size:13px;padding:7px 8px;letter-spacing:0}
+ .confidence{font-size:12px;letter-spacing:0}
+ #app .hearingDesk .showFaces{height:49vw;min-height:0;margin:0}
+ #app .hearingDesk .shout{bottom:18%;font-size:clamp(18px,5.1vw,26px)}
+ #app .hearingDesk.impactTurn .shout{font-size:clamp(25px,7vw,37px)}
+ .courtQuote>[aria-live]{padding:10px 8px;min-height:164px}
+ .courtQuote p{font-size:17px}
+ .quoteArrow{min-width:31px;font-size:32px}
+ .whoLine{gap:7px;flex-wrap:wrap}
+ .whoLine b{font-size:16px;letter-spacing:0}
+ .whoLine small{font-size:12px}
+ .numbered{gap:3px}
+ .lineTab{width:36px;font-size:13px}
+ .courtTip{font-size:13px}
+ .hearingDesk .btn{padding-inline:12px}
+ .hearingDesk .minor{flex-wrap:wrap;justify-content:center;gap:4px}
+ .hearingDesk .minor .chip{font-size:12px;padding:6px 11px;min-height:38px}
+ .hearingDesk .minor .ico{display:none}
+ .proofDesk .slip{font-size:14px;padding:7px 9px}
+ .proofDesk h3,.proofDesk .excerpt,.evidenceClaim{font-size:15px}
+ .proofDesk .actions .btn{font-size:15px;padding-inline:16px}
+ .proofDesk .slips{gap:5px}
+}
+@media(max-width:374px){
+ .letterHead .label .ico{display:none}
+ .letterHead .label{font-size:13px}
+ .letterHead .chip{padding-inline:9px}
+ .hearingDesk .btn{font-size:14px;padding-inline:10px}
+ .lineTab{width:32px}
+ .whoLine{gap:4px}
+ .letterQuestion .item{font-size:16px}
+ .opNames span{font-size:12px;padding-inline:12px}
+}
+@media(max-height:640px) and (min-width:741px){
+ #app:has(.hearingDesk,.letterHead){padding-block:6px;gap:4px}
+ .hearingDesk .showFaces{height:clamp(140px,calc(100svh - 323px),32vw)}
+ .courtQuote>[aria-live]{min-height:106px;padding:6px 15px}
+ .courtQuote p{margin-top:3px;font-size:17px}
+ .courtRibbon,.courtTip{padding-block:4px;font-size:14px}
+ .hearingDesk .shout{font-size:27px}
+ .hearingDesk.impactTurn .shout{font-size:32px}
+ .hearingDesk .minor{margin-top:5px}
+ .loveCopy{padding-block:17px}
+ .loveCopy h1{font-size:50px}
+ .loveCopy p{margin:10px auto}
+ .letterNovel{width:min(76%,calc(170svh - 445px));min-width:420px}
+ .letterLine{font-size:16px;padding:10px 17px}
+}
+@media(max-height:500px) and (min-width:701px){
+ .letterNovel{width:100%;display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto auto}
+ .sceneCrop{grid-row:1 / 3;align-self:center}
+ .letterNovel .spread,.finishLetter .actions{margin:7px}
+ .loveCopy .letterNote{margin:8px auto 0}
+ .loveCopy small{font-size:13px}
+ .loveCopy h2{font-size:18px}
+ .loveCopy p{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hearingDesk *,.loveCover *,.letterNovel *{transition:none!important;animation:none!important}
+}
+
+.hearingDesk [data-act=loveWhisper]:after{background:#802549}
+@media(max-height:500px) and (min-width:680px){
+ #app:has(.hearingDesk,.letterHead){padding-block:5px;gap:4px}
+ .letterHead .label,#app:has(.hearingDesk) .label{min-height:34px;font-size:15px;padding:6px 17px}
+ #app:has(.hearingDesk) .chip,.letterHead .chip{min-height:34px;padding-block:5px}
+ .hearingDesk{display:grid;grid-template-columns:43% 57%;grid-template-rows:auto 1fr auto auto auto}
+ .courtRibbon{grid-column:1/-1;font-size:14px;padding:4px 12px}
+ #app .hearingDesk .showFaces{height:100%;min-height:185px;grid-row:2/5}
+ #app .hearingDesk .shout,#app .hearingDesk.impactTurn .shout{font-size:clamp(18px,2.7vw,24px);bottom:18%}
+ .hearingDesk .opNames{bottom:4%}
+ .hearingDesk .opNames span{font-size:13px;padding:3px 12px}
+ .hearingDesk .minor{grid-column:1/-1;justify-content:center;margin-top:6px}
+ .hearingDesk .courtTip{font-size:13px;padding:4px 0}
+ .hearingDesk .actions{gap:5px}
+ .hearingDesk .btn{font-size:14px;min-height:39px;padding:4px 15px}
+ .hearingDesk .btn .ico{display:none}
+ .courtQuote>[aria-live]{padding:6px 12px;min-height:126px}
+ .whoLine{gap:7px}
+ .whoLine b{font-size:16px}
+ .whoLine small{font-size:12px}
+ .lineTab{width:38px}
+ .quoteArrow{min-width:32px}
+ .letterQuestion:has(.envelope){display:grid;grid-template-columns:1fr 1.24fr;gap:9px 18px;padding:23px}
+ .letterQuestion .envelope{grid-column:2;grid-row:1/4;align-self:center;margin:14px auto}
+ .letterQuestion h2{font-size:21px}
+ .letterQuestion .actions{margin-top:6px}
+}
+@media(max-height:690px) and (max-width:560px){
+ #app:has(.hearingDesk,.letterHead){padding-block:6px;gap:5px}
+ .loveCopy{padding:13px 9px}
+ .loveCopy h1{font-size:47px}
+ .loveCopy p,.loveCopy .letterNote{margin:8px auto}
+ .courtQuote>[aria-live]{min-height:137px;padding-block:6px}
+ .courtQuote p{font-size:16px}
+ .courtTip{padding:5px}
+ .hearingDesk .minor{margin-top:5px}
+ .hearingDesk .actions{gap:4px}
+ .hearingDesk .minor .chip{padding-inline:10px}
+}
+
+@media(max-height:700px) and (orientation:portrait){
+ .homebox,.homebox:has(.currentCase){margin-top:34svh;gap:9px}
+ .homebox .logo{font-size:min(11.5vw,6.3svh)}
+ .homebox .start{gap:5px}
+ .homebox .start .btn{font-size:16px;min-height:40px;padding:6px 15px}
+ .homebox .en{margin:6px auto 2px;font-size:13px}
+ .homebox .tag{font-size:12px}
+ .homebox+.colophon{margin-top:10px}
+ .homebox:has([data-act=another]) .start{grid-template-columns:1fr 1fr;width:min(97%,364px)}
+ .homebox .start .currentCase,.homebox .letterLink,.homebox [data-act=another]{grid-column:1/-1}
+ .homebox:has([data-act=another]) .start .btn{font-size:14px}
+ .homebox:has([data-act=another]) .start .ico{display:none}
+ .loveCopy .letterNote{margin:6px 0}
+}
+
+@media(min-width:1041px){
+ .loveCopy{padding-block:22px}
+ .loveCopy p{margin:1em auto}
+ .loveCopy .letterNote{margin:1em auto 0}
+}

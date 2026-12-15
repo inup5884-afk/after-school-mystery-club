@@ -11,7 +11,7 @@ const gold=(a,t,i,d)=>bt(a,t,i,'btn gold',d), chip=(a,t,i)=>bt(a,t,i,'chip');
 const dots=()=>Array.from({length:18},(_,i)=>`<i class="glow" style="left:${(i*13)%96}%;top:${(i*87)%97}%;animation-delay:-${i*1.32}s"></i>`).join('');
 function draw(pic,body,css='dusk'){
  scene.innerHTML='';scene.dataset.pic=pic||'';
- const track=Burrow.active()?(g.cellar.victory?'friends':g.cellar.fight?(Cellar.enemy(g.cellar).boss?'moonrise':'trial'):'mystery'):!g||['prologue','first','founding','hub'].includes(g.stage)?'sunset':g.stage==='battle'&&g.heard&&!g.objection?'friends':['battle','timeline','reason','hearing'].includes(g.stage)?'trial':g.stage==='end'&&g.end==='BAD'?'mystery':['end','after','final'].includes(g.stage)?'friends':'mystery';
+ const track=view==='love'?Love.track():view==='play'&&g?.stage==='battle'&&!g.walk&&!g.under&&(!g.heard||g.verify)&&['counter','strike','answer'].includes(g.cross?.phase)?'pursuit':Burrow.active()?(g.cellar.victory?'friends':g.cellar.fight?(Cellar.enemy(g.cellar).boss?'moonrise':'trial'):'mystery'):!g||['prologue','first','founding','hub'].includes(g.stage)?'sunset':g.stage==='battle'&&g.heard&&!g.objection?'friends':['battle','timeline','reason','hearing'].includes(g.stage)?'trial':g.stage==='end'&&g.end==='BAD'?'mystery':['end','after','final'].includes(g.stage)?'friends':'mystery';
  orchestra.score(track);
  if(pic?.startsWith('@')){scene.innerHTML=unpack(pic);pic=null}
  if(pic?.startsWith('chapter')){scene.innerHTML=chapterImage(Number(pic.slice(7)));pic=null}
@@ -48,7 +48,7 @@ function save(){
  if(!g||slot<0)return false;
  try{g.time=Date.now();localStorage.setItem(key(slot),JSON.stringify(g));return true}catch{toast('保存できません。ブラウザの保存設定をご確認ください。');return false}
 }
-const RELEASE='1.7.0';
+const RELEASE='1.8.0';
 function chapterImage(i){
  return `<div class="chapterArt" style="background-image:url(assets/key${Math.floor(i/2)}.jpg);background-position:center ${i%2?'bottom':'top'}"></div>`;
 }
@@ -66,13 +66,13 @@ function title(){
  draw(c<0?'titleFinal':'chapter'+c,`${dots()}<div class="titletools">${soundButton()}${chip('help','遊び方','book')}${chip('parents','保護者','family')}</div>
  <div class="homebox arrive"><div><h1 class="logo">${icon('paw')}放課後<span>ミステリー</span>クラブ${icon('lens')}</h1>
  <div class="en">After School Mystery Club</div><p class="tag">謎を解くたび、仲間が増える。</p></div>
- <div class="start">${caption?`<div class="currentCase">${caption}</div>`:''}${resume?gold('load','つづきから','book')+bt('new','はじめから','paw'):gold('new','はじめから','paw')+bt('load','つづきから','book','btn',true)}${unlocked?bt('another','アナザーストーリー','heart'):''}</div></div>
+ <div class="start">${caption?`<div class="currentCase">${caption}</div>`:''}${resume?gold('load','つづきから','book')+bt('new','はじめから','paw'):gold('new','はじめから','paw')+bt('load','つづきから','book','btn',true)}${bt('loveOpen','特別編　恋文裁判','heart','btn letterLink')}${unlocked?bt('another','アナザーストーリー','heart'):''}</div></div>
  ${bt('version','全10話　◆　テストプレイ版　Ver. '+RELEASE,'','colophon')}`,'home');
 }
 function releaseNotes(){
  modal('バージョン情報',`<div class="over">TEST PLAY　／　Ver. ${RELEASE}</div><h3>放課後ミステリークラブ</h3>
  <p class="leadline">全10話に各3通りの真相。登場人物と過ごした放課後を、事件図鑑に残せます。</p>
- <div class="list"><div class="item"><span><b>Ver. 1.7.0　／　最後の拍手</b>学園と地下を小さなソルとセレナが歩きます。地下の通路でネズミとばったり！　勝負の後は移動を再開できます。装備の比較と大技の予告を強化。宝箱25個で秘密の後日談が開きます。</span></div><div class="item"><span><b>Ver. 1.6.1　／　金の宝箱</b>各階にひとつ、アクセサリーが入った金の宝箱を追加。武器と一緒に装備できます。クリアした階は「宝箱を探す」で再戦せずに探索できます。</span></div><div class="item"><span><b>Ver. 1.6.0　／　星降る庭の探検隊</b>地下が全５階に。部員とチームを組み、19種類のネズミに挑もう。階の主は第二形態に変身！　装備の特殊効果、呪文、専用曲を追加し、レベル上限を30に拡張しました。</span></div><div class="item"><span><b>Ver. 1.5.0　／　四季の学園マップ</b>部室や調査先から、六つの場所へ。生徒に話しかけて証言や後日談を聞き、中庭のスミレと四季の写真を集めよう。終章では好きな季節を歩けます。噴水の下には、ネズミたちの地下迷路が……？</span></div><div class="item"><span><b>Ver. 1.4.0　／　保護者の手帳</b>本編・短編のプレイ時間と進行履歴をこのブラウザに自動で記録。タイトルの「保護者」から日別・話別に確認できます。</span></div><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
+ <div class="list"><div class="item"><span><b>Ver. 1.8.0　／　恋文裁判　きみに届く前に</b>独立した特別編を追加。星見祭の返事を巡る三人の証言と二つの結末。♡の証言を揺さぶると、内緒の話も聞けます。本編全10話でも、一言ずつ証言を揺さぶって矛盾を指摘できます。第6話からは相手が再反論します。</span></div><div class="item"><span><b>Ver. 1.7.0　／　最後の拍手</b>学園と地下を小さなソルとセレナが歩きます。地下の通路でネズミとばったり！　勝負の後は移動を再開できます。装備の比較と大技の予告を強化。宝箱25個で秘密の後日談が開きます。</span></div><div class="item"><span><b>Ver. 1.6.1　／　金の宝箱</b>各階にひとつ、アクセサリーが入った金の宝箱を追加。武器と一緒に装備できます。クリアした階は「宝箱を探す」で再戦せずに探索できます。</span></div><div class="item"><span><b>Ver. 1.6.0　／　星降る庭の探検隊</b>地下が全５階に。部員とチームを組み、19種類のネズミに挑もう。階の主は第二形態に変身！　装備の特殊効果、呪文、専用曲を追加し、レベル上限を30に拡張しました。</span></div><div class="item"><span><b>Ver. 1.5.0　／　四季の学園マップ</b>部室や調査先から、六つの場所へ。生徒に話しかけて証言や後日談を聞き、中庭のスミレと四季の写真を集めよう。終章では好きな季節を歩けます。噴水の下には、ネズミたちの地下迷路が……？</span></div><div class="item"><span><b>Ver. 1.4.0　／　保護者の手帳</b>本編・短編のプレイ時間と進行履歴をこのブラウザに自動で記録。タイトルの「保護者」から日別・話別に確認できます。</span></div><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
  <div class="item"><span><b>証言と証拠の照合</b>証拠を選ぶと中身を確認できます。推理を伝える前に、選び直したい答えだけ修正できます。</span></div>
  <div class="item"><span><b>第6話からの時系列推理</b>手帳を頼りに出来事を並べましょう。第9話からは必要な手順も一つ増えます。</span></div></div>
  <div class="actions">${gold('close','閉じる')}</div>`);
@@ -109,7 +109,7 @@ function common(action,i){
  case 'version':releaseNotes();break;
  case 'parents':pop.close();Family.open();break;
  case 'title':pop.close();title();break;
- case 'help':modal('遊び方',`<div class="note"><b>１　主人公を選ぶ</b><p>あなたの名前で部員手帳を作ります。物語の中ではソルとセレナが、お互いを元の名前で呼びます。</p><br><b>２　調査と証言対決</b><p>光る印と人物を調べ、手帳で証言と証拠を比べよう。対決では、証拠を示すか、相手の気持ちを考えて話を聞きます。第4話からは別の場所でも調査し、再証言を得てください。対決では本音を聞いた後も証拠で裏づけます。第6話からは出来事を古い順に並べてみよう。</p><br><b>３　推理と仲間</b><p>関わった人物、仕掛け、動機を推理します。話を最後まで聞くと、部員に誘う機会が生まれます。別の周では手がかりも変わります。</p><br><p>クリック・タップで操作。会話中は Enter キーかスペースキーでも進めます。画面を進めるたびに自動保存します。</p><br><b>４　プレイの記録</b><p>遊んだ時間、調査や対決などの進み具合をこのブラウザに記録します。「保護者」の画面で最近90日分を確認できます。名前や入力内容は活動ログに含めません。</p><br><b>５　学園を歩く</b><p>部室の「学園マップ」か調査中の「マップ」から出発。行き先を選ぶか、十字ボタン・矢印キー・WASDで歩きます。中庭のスミレを訪ねてみよう。</p></div>`);break;
+ case 'help':modal('遊び方',`<div class="note"><b>１　主人公を選ぶ</b><p>あなたの名前で部員手帳を作ります。物語の中ではソルとセレナが、お互いを元の名前で呼びます。</p><br><b>２　調査と証言対決</b><p>光る印と人物を調べ、手帳で証言と証拠を比べよう。対決では三つの証言を左右に送り、気になる言葉を揺さぶって、証拠を示します。「共感する」で相手の気持ちに寄り添うこともできます。第4話からは別の場所でも調査し、再証言を得てください。対決では本音を聞いた後も証拠で裏づけます。第6話からは別の証拠で反論をくつがえし、出来事を古い順に並べてみよう。</p><br><b>３　推理と仲間</b><p>関わった人物、仕掛け、動機を推理します。話を最後まで聞くと、部員に誘う機会が生まれます。別の周では手がかりも変わります。</p><br><p>クリック・タップで操作。会話中は Enter キーかスペースキーでも進めます。画面を進めるたびに自動保存します。</p><br><b>４　プレイの記録</b><p>遊んだ時間、調査や対決などの進み具合をこのブラウザに記録します。「保護者」の画面で最近90日分を確認できます。名前や入力内容は活動ログに含めません。</p><br><b>５　学園を歩く</b><p>部室の「学園マップ」か調査中の「マップ」から出発。行き先を選ぶか、十字ボタン・矢印キー・WASDで歩きます。中庭のスミレを訪ねてみよう。</p></div>`);break;
  case 'sound':mixer();break;
  case 'quiet':orchestra.volume('bgm',0);orchestra.volume('se',0);mixer();break;
  case 'new':draft={lead:0,name:''};profile();break;
@@ -126,7 +126,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-act]');if(!el||el.disabled)return;
  const [action,id]=el.dataset.act.split(':'),i=Number(id);
  orchestra.cue(['next','further','claim'].includes(action)?'paper':'click');
- if(!common(action,i)&&!anotherAct(action,i)&&g)act(action,i);
+ if(!common(action,i)&&!Love.act(action,i)&&!Cross.act(action,i)&&!anotherAct(action,i)&&g&&view!=='love')act(action,i);
 })
 
 function prologue(){
@@ -189,11 +189,12 @@ function act(a,i){
 function getLines(){return g.stage==='prologue'?prologue():g.stage==='founding'?founding():g.stage==='after'?afterLines():intro()}
 document.addEventListener('keydown',e=>{
  if(Walk.shown()||Family.visible()||!['Enter',' '].includes(e.key)||e.repeat||pop.open||document.activeElement!==document.body)return;
- const advance=$('[data-act=next],[data-act=sideNext],[data-act=further],[data-act=listen],[data-act=floor]');
+ const advance=$('[data-act=next],[data-act=sideNext],[data-act=further],[data-act=listen],[data-act=floor],[data-act=xNext],[data-act=loveNext]');
  if(advance){e.preventDefault();advance.click()}
 });
 title();
 if(location.hash==='#parents')Family.open();
+else if(location.hash==='#love')Love.act('loveOpen');
 
 const current=()=>cases[g.c], variant=()=>current().variants[g.v],anchor=()=>current().ids[0];
 const skills=['観察','聞き取り','音の分析','記録の照合','矛盾の整理','聞き込み','現場検証','直感','状況整理','心情理解','機器の検証','足跡の確認','記録照会','実験'];
@@ -211,7 +212,7 @@ function hub(final=false){
  <h2>${final?'放課後は、ここで。':`<small>第 ${g.c+1} 話</small>${ep[g.c]}`}</h2>
  <p>${final?ending:note}</p>
  <div class="people">${members()}</div><p class="hint">部員を選ぶと会話できます</p>
- <div class="campus">${Cellar.allChests(g.cellar)?chip('burEncore:0','最後の拍手','book'):''}${g.starMedal?bt('burMedal',Burrow.portrait('medal')+'星祭りのメダル','','chip prizeChip'):''}${g.moonBell?bt('burPrize',Burrow.portrait('bell')+'月灯りの鈴','','chip prizeChip'):''}${chip('sumire','学園の友人　スミレ','heart')}</div>${photo?chip('photo','最初の５人の写真','paw'):''}${guests.length?chip('letters','届いた手紙　'+guests.length+'通','heart'):''}
+ <div class="campus">${chip('loveOpen','恋文裁判','heart')}${Cellar.allChests(g.cellar)?chip('burEncore:0','最後の拍手','book'):''}${g.starMedal?bt('burMedal',Burrow.portrait('medal')+'星祭りのメダル','','chip prizeChip'):''}${g.moonBell?bt('burPrize',Burrow.portrait('bell')+'月灯りの鈴','','chip prizeChip'):''}${chip('sumire','学園の友人　スミレ','heart')}</div>${photo?chip('photo','最初の５人の写真','paw'):''}${guests.length?chip('letters','届いた手紙　'+guests.length+'通','heart'):''}
  <div class="actions">${bt('campMap','学園マップ','map')}${final?bt('another','アナザーストーリー','heart')+bt('album','事件図鑑','book')+gold('loop','次の周へ','paw'):gold('depart','調査に出る','lens')}</div></section>`,'clubbg');
 }
 function supportMode(n){
@@ -229,7 +230,7 @@ const shuffled=()=>{const a=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math
 function begin(partner,retry=false){
  const v=retry?g.v:chooseTruth(g.c,g.album);
  tone([392,494,587,740]);
- commit({stage:'intro',walk:null,v,partner,page:0,got:[],asked:[],heard:false,method:'',answers:[],orders:[shuffled(),shuffled(),shuffled(),shuffled()],detail:false,hint:false,personal:[],inspected:[],followed:false,objection:false,pressed:false,verdict:false,mix:null,chain:[],rebuilt:false,edit:null,miss:false});
+ commit({stage:'intro',walk:null,cross:null,verify:false,v,partner,page:0,got:[],asked:[],heard:false,method:'',answers:[],orders:[shuffled(),shuffled(),shuffled(),shuffled()],detail:false,hint:false,personal:[],inspected:[],followed:false,objection:false,pressed:false,verdict:false,mix:null,chain:[],rebuilt:false,edit:null,miss:false});
 }
 function intro(){
  const lines=[...current().lines];
@@ -260,7 +261,7 @@ function probe(){
  draw(pics[g.c],header('現場検証')+`<section class="panel paper arrive"><div class="over">手がかりをつなぐ</div><h2>${p[0]}</h2><br><div class="list">${g.orders[0].map(i=>bt('probe:'+i,(i===discarded()?'除外済み　':'')+p[1+i],'lens','item',i===discarded())).join('')}</div><div class="actions">${bt('investigate','現場に戻る')}${gold('book','証拠と証言を読む','book')}</div></section>`);
 }
 function compare(){
- const v=variant();draw(pics[g.c],header('対決の前に')+`<section class="panel paper arrive"><div class="over">検証成功</div><h2>つながった！</h2><p class="leadline">${v.probe[4]}</p><div class="item">${face(anchor())}<span><b>${cast[anchor()]}の証言</b>「${v.say[0]}」</span></div><p class="note">証拠と食い違う部分を探そう。なぜ、こう話したんだろう？</p><div class="actions">${bt('book','手帳を開く')}${gold('duel','証言対決へ')}</div></section>`);
+ const v=variant();draw(pics[g.c],header('対決の前に')+`<section class="panel paper arrive"><div class="over">検証成功</div><h2>つながった！</h2><p class="leadline">${v.probe[4]}</p><div class="item">${face(anchor())}<span><b>${cast[anchor()]}の証言</b>３つの発言を検証します。</span></div><p class="note">気になる証言を揺さぶって、食い違う証拠を同じ発言に提示しよう。何度質問しても説得力は減りません。</p><div class="actions">${bt('book','手帳を開く')}${gold('duel','証言対決へ')}</div></section>`);
 }
 function investigate(){
  const cs=current(),count=g.got.length+g.asked.length,finish=count===6,q=fieldCases[g.c];
@@ -303,6 +304,10 @@ function notebook(tab=0){
  if(evidence){
   const facts=g.got.map(i=>v.facts[i]);
   const voices=g.asked.map(i=>[cast[cs.ids[i]]+'の証言',v.say[i],cs.ids[i]]);
+  if(g.cross?.pressed.length){
+   const t=Cross.storyTrial(g.c,g.v,cs,fieldCases[g.c]);
+   for(const id of g.cross.pressed)if(id!==0)voices.push(['揺さぶりで追加した証言',t.cards[id][1],anchor()]);
+  }
   if(g.detail)voices.push(['詳しく聞いたこと',v.detail,anchor()]);
   if(g.heard)voices.push(['本音',['after','end'].includes(g.stage)?v.reveal:revision(),anchor()]);
   const more=extraNotes();
@@ -317,11 +322,12 @@ function notebook(tab=0){
 function challenge(){
  modal('どんな言葉をかける？',`<p class="note">${cast[anchor()]}「${variant().say[0]}」</p><br><div class="list">${g.orders[3].map(i=>bt(`care:${i}`,current().care[i],'','item')).join('')}</div>`);
 }
-function confront(i,type){
- if(i!==(type==='proof'?variant().proof:g.v)){
-  modal('もう一度、考えよう',`<div class="item">${face(1-g.lead)}${type==='proof'?'それだけで、今の発言が間違いだと証明できるかな。直接食い違う点を探して。':'表情が曇っちゃった。もう少し話を聞いてから、何を気にしているか考えよう。'}</div><div class="actions">${bt('detail','詳しく聞く')}${gold('close','対決に戻る')}</div>`);return
+function tryCare(i){
+ if(i!==g.v){
+  orchestra.cue('alert');
+  modal('もう一度、考えよう',`<div class="item">${face(1-g.lead)}表情が曇っちゃった。もう少し話を聞いてから、何を気にしているか考えよう。</div><div class="actions">${gold('close','対決に戻る')}</div>`);return;
  }
- orchestra.cue(type==='proof'?'clash':'warm');commit({heard:true,method:type,pressed:false,objection:type==='proof'});
+ orchestra.cue('warm');commit({heard:true,method:'care',pressed:false,objection:false,verify:false});
 }
 function reason(){
  const cs=current(),q=g.edit??g.answers.length,labels=[cs.ask,'使われた仕掛けは？','その理由は？'],opts=[cs.who,cs.how,cs.why];
@@ -435,7 +441,7 @@ function gameAct(a,i){
  case 'againIntro':commit({stage:'intro',page:0});break;
  case 'battle':commit({stage:'probe'});break;
  case 'probe':if(i===0){orchestra.cue('clue');commit({stage:'compare'})}else{orchestra.cue('alert');modal('その説だと……',`<p class="note">「${variant().probe[i+1]}」では、まだ説明できないことがあるよ。証拠と証言を照らし合わせよう。</p><div class="actions">${bt('book','手帳を見る')}${gold('close','考え直す')}</div>`)}break;
- case 'duel':orchestra.cue('clash');commit({stage:'battle',pressed:false});break;
+ case 'duel':orchestra.cue('clash');commit({stage:'battle',pressed:false,cross:g.cross||Cross.create(deal(3))});break;
  case 'further':if(g.step<2)commit({step:g.step+1});else{if(!g.asked.includes(g.witness))g.asked.push(g.witness);orchestra.cue('clue');commit({stage:'explore'});toast(cast[current().ids[g.witness]]+'の証言を記録！')}break;
  case 'stepBack':commit({step:g.step-1});break;
  case 'photo':modal('最初の５人の写真','<img style="width:100%" alt="ソル、セレナ、エトワール、ミシェル、アイリス" src="assets/photo2.jpg">');break;
@@ -444,12 +450,9 @@ function gameAct(a,i){
  case 'sumireHint':modal('スミレの記録写真',`<div class="item">${face(14)}<span><b>スミレ</b>「${current().places[variant().proof][0]}の写真、気になるところに印をつけたよ。これと、${cast[anchor()]}の話を比べてみて」</span></div><div class="actions">${gold('find:'+variant().proof,'写真の場所を調べる')}</div>`);break;
  case 'assist':consult();break;
  case 'investigate':commit({stage:'explore'});break;
- case 'detail':commit({detail:true,pressed:!g.pressed});break;
- case 'evidence':matchProof();break;
- case 'statement':{const id=Number($('.juxtapose').dataset.item);matchProof(i,id<0?null:id);break}
- case 'inspect':matchProof(Number($('.juxtapose').dataset.w),i);break;
+ case 'evidence':commit({verify:true,cross:g.cross||Cross.create(deal(3))});break;
  case 'empathy':challenge();break;
- case 'proof':case 'care':confront(i,a);break;
+ case 'care':tryCare(i);break;
  case 'reason':if(g.c===6&&!g.verdict)commit({stage:'hearing',hearingPage:0});else prepareSequence();break;
  case 'placeEvent':commit({chain:[...g.chain,i],miss:false});break;
  case 'removeEvent':commit({chain:g.chain.filter(id=>id!==i),miss:false});break;

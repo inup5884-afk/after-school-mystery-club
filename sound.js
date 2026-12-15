@@ -77,6 +77,7 @@ const orchestra=(()=>{
   case 'click':beep(810,0,.095,.1,'sine',590);break;
   case 'step':beep(240,0,.15,.07,'triangle',86);break;
   case 'clash':beep(8000,0,.45,.45,'dust',350);beep(240,0,.45,.58,'triangle',37);phrase([494,988,1480],.047,.10);break;
+  case 'press':beep(150,0,.32,.4,'triangle',48);beep(2400,.02,.12,.24,'dust',500);phrase([370,494],.056,.1);break;
   case 'shock':beep(200,0,.5,.55,'triangle',39);beep(740,0,.54,.43,'dust',81);beep(107,.135,.48,.29,'triangle',46);beep(248,.23,1.35,.1,'sine',219);break;
   case 'piano':phrase([392,523,659,587,523,494,440,392,440,494],.207,.19);break;
   case 'alert':phrase([392,370],.105,.14);break;

@@ -58,17 +58,7 @@ function checkOrder(){
   orchestra.cue('clue');commit({stage:'reason',rebuilt:true,answers:[],edit:null});toast('時系列がつながった！　手帳に記録しました');
  }else{orchestra.cue('alert');commit({miss:true})}
 }
-function matchProof(w=0,item=null){
- const v=variant(),ids=current().ids;
- const tabs=ids.map((id,i)=>bt('statement:'+i,cast[id],'','slip'+(i===w?' selected':''))).join('');
- const scraps=v.facts.map(([title],i)=>bt('inspect:'+i,title,'','slip'+(i===item?' selected':''))).join('');
- modal('証言と証拠を照合',`<div class="juxtapose" data-w="${w}" data-item="${item??-1}">
- <div class="over">証言　／　${cast[anchor()]}の話を検証中</div><div class="slips">${tabs}</div>
- <div class="item">${face(ids[w])}<span>「${v.say[w]}」</span></div>
- <div class="over">証拠　／　選んで内容を読む</div><div class="slips">${scraps}</div>
- <div class="item excerpt">${item===null?'食い違う点を見つけよう。確認中は何度でも切り替えられます。':v.facts[item][1]}</div>
- <div class="actions">${w===0?bt('detail','詳しく聞く')+gold('proof:'+item,'この証拠を提示','lens',item===null):gold('statement:0',cast[anchor()]+'の証言に戻る')}</div></div>`);
-}
+
 function revision(){
  return [
  ['あの日の雑音、もう一度ちゃんと聴いてみて。ミオが帰ってしまう気がして、言い出せなかった。','鍵盤が動いたのは本当だよ。あの子の最後のチャンスだったから、黙っていたの。','あっ、見ていたのは向かいの窓の反射だ。言い切っちゃったのが恥ずかしくて。'],

@@ -55,8 +55,8 @@ test('敗北や再戦で星と経験値を失わず、同じ相手は星を重�
  assert.equal(D.play(d,'star'),'win');assert.equal(D.level(d),2);
  assert.ok(D.training(d));meet();d.hp=1;assert.equal(D.play(d,'paw'),'retry');
  assert.equal(d.pos,D.start);assert.equal(D.level(d),2);
- for(let i=0;i<30;i++){D.training(d);meet();assert.equal(D.play(d,'star'),'practice')}
- assert.equal(D.level(d),10);assert.equal(D.progress(d),0);assert.deepEqual(d.wins,[index]);
+ for(let i=0;i<280;i++){D.training(d);meet();assert.equal(D.play(d,'star'),'practice')}
+ assert.equal(D.level(d),30);assert.equal(D.progress(d),0);assert.deepEqual(d.wins,[index]);
 });
 test('宝箱は一度きり。武器、道具、呪文、装備品の数値が戦闘に反映される',()=>{
  const d=D.fresh();
@@ -77,7 +77,9 @@ test('ボス戦の途中でセーブをはさんでも大技の予告と守護�
  const boss=all('B')[0];d.pos=boss-1;D.move(d,boss);
  D.play(d,'paw');D.play(d,'ward');
  d=JSON.parse(JSON.stringify(d));assert.ok(D.strong(d.fight));assert.equal(d.fight.shield,1);
- const hp=d.hp;D.play(d,'nova');assert.equal(d.hp,hp-1);
+ const hp=d.hp;assert.equal(D.play(d,'nova'),'change');
+ assert.equal(d.hp,hp);assert.equal(d.fight.phase,2);assert.equal(d.fight.shield,1);
+ D.play(d,'paw');assert.equal(d.hp,hp-1);assert.ok(D.strong(d.fight));
  for(let i=0;i<20&&d.fight;i++)D.play(d,D.strong(d.fight)?'guard':D.usable(d,'dash')?'dash':'paw');
  assert.equal(d.victory,true);assert.ok(d.owned.includes(4));
  const xp=d.xp;D.training(d);assert.ok(d.owned.includes(4));assert.equal(d.xp,xp);

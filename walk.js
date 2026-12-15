@@ -171,7 +171,7 @@ function show(){
   ClubTracker.update(null,'学園マップ・'+places[i]+'を調べた');
   if(i===4){
    if(!g.stair){commit({stair:true});orchestra.cue('shock')}
-   modal('噴水の下の隠し階段',`<p class="leadline">${sights[g.walk.season][4]}</p><p class="leadline">石の肉球を押すと、足元がごとりと鳴った。階段の奥から小さな声がする。「ちゅうもく！　猫の挑戦者が来たぞ！」</p><p class="dim">地下探検隊　／　星を３つ集めてマウス王に挑もう。いつでも地上に戻れます。</p><div class="actions">${bt('close','今は戻る')}${gold('burEnter',g.cellar?'地下迷路の続きへ':'階段を下りる','paw')}</div>`);return
+   modal('噴水の下の隠し階段',`<p class="leadline">${sights[g.walk.season][4]}</p><p class="leadline">石の肉球を押すと、足元がごとりと鳴った。階段の奥から小さな声がする。「ちゅうもく！　猫の挑戦者が来たぞ！」</p><p class="dim">地下探検隊　／　全５階。${g.cellar?'地下'+((g.cellar.floor??0)+1)+'階の続きから遊べます。':'まずは星を３つ集めてマウス王に挑もう。'}いつでも地上に戻れます。</p><div class="actions">${bt('close','今は戻る')}${gold('burEnter',g.cellar?'地下迷路の続きへ':'階段を下りる','paw')}</div>`);return
   }
   if(n===2&&i===q.find){
    updatePhase(3);modal(q.item+'を発見！',`<p class="leadline">${q.scene}</p><div class="actions">${bt('close','戻る')}${gold('campYard','中庭へ届けに行く','paw')}</div>`);return;

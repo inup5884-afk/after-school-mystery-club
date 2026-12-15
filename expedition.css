@@ -1,0 +1,171 @@
+/* Expedition party and encounters */
+.burTop .row{gap:5px}
+.burTop .chip{padding-inline:14px}
+.burTop>span{white-space:nowrap}
+.burSide{padding:15px 18px;gap:11px}
+.burMsg{font-size:15px;min-height:3.4em}
+.burItems{padding:5px 0}
+.burTurns small{display:block;color:var(--mint)}
+.partyBar{display:flex;gap:7px}
+.partyBar:empty{display:none}
+.assist{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.4;font-weight:600;background:linear-gradient(120deg,#3b325d,#281c41);border:1px solid #9783aa;color:#f6ecff;border-radius:6px;font-size:12px;min-height:49px;padding:3px;cursor:pointer}
+.assist.empty{background:#211b35;color:#dcc4ed;border-style:dashed}
+.assist b{display:block;color:#ffdb9d;font-size:1em}
+.assist:hover:not(:disabled){border-color:#ffcd72;background:#51406a}
+.assist:disabled{opacity:.58}
+.assist .face{width:36px;height:36px;flex:none}
+.item.ally em{color:#863354;font-style:normal;font-size:13px;flex:none}
+.item.ally.joined{border-color:#b86343;background:#ffe6cb}
+.grade{font:700 12px var(--sans);display:inline-block;background:#5d6278;color:white;border-radius:3px;padding:2px 7px;margin-right:8px}
+.g1,.g2{background:#226e73}.g3{background:#6e4e97}.g4,.g5,.g6,.g7{background:#95492c}.g8{background:#982152}
+.item .treasure{width:55px;flex:none;filter:drop-shadow(0 2px 2px #5e344655)}
+.mazeFig.boss{width:6.8%;filter:drop-shadow(0 0 4px #faaa49)}
+.mazeFig.rare:after,.mazeFig.boss:after{position:absolute;content:'✦';top:-15%;left:-12%;font-style:normal;color:#92fff9;text-shadow:0 0 4px #c260fc,0 0 3px #130b28;font-size:clamp(11px,1.8vw,24px);line-height:1}
+.mazeFig.boss:after{content:'♛';color:#ffdd77}
+.burrow .burArena:is(:has(.pixelBattle),:has(.trophy)){background:linear-gradient(#0d102432,transparent 68%,#0b082b8f),var(--arena) center/cover}
+.burArena:has(.pixelBattle){min-height:min(42vw,71vh)}
+.pixelBattle h2 small{display:inline-block;vertical-align:middle;font-size:.55em;background:#51294e;border:1px solid #f7bd86;border-radius:4px;margin-right:.7em;letter-spacing:.1em;padding:3px 8px}
+.beast{width:100%;position:relative;align-items:end;padding:0 0 2%}
+.beast .fighter,.beast .rival{position:relative;width:40%;height:min(26vw,42vh);display:grid;justify-items:center;align-items:end}
+.beast .rival.major{width:48%}
+.beast .fighter:before,.beast .rival:before{position:absolute;content:'';background:radial-gradient(ellipse closest-side,#190e29ed,transparent);width:88%;height:14%;bottom:-5%}
+.beast :is(.fighter,.rival) .rpgArt{width:100%;max-width:min(24vw,38vh);animation:none}
+.beast .fighter :is(.sol,.serena){width:75%;max-width:min(18vw,29vh)}
+.beast .major .rpgArt{max-width:min(27vw,45vh)}
+.beast .major .risen{filter:drop-shadow(0 0 10px #fff0b765) drop-shadow(0 6px 10px #0a071fe6)}
+.beast .reverse{scale:-1 1}
+.burArena .trophy{width:min(88%,540px);margin:10px;padding:16px 26px;gap:8px;background:#15102be0}
+.souvenir{display:flex;justify-content:center;align-items:center;width:100%}
+.souvenir .rpgArt{width:min(43%,23vh,180px)}
+.trophy b{color:var(--mint);font-size:14px}
+#pop .trophy b{color:#773959}
+.cutIn{position:absolute;inset:30% -5% auto;display:flex;justify-content:center;align-items:center;gap:18px;background:linear-gradient(90deg,#3e124600,#432050ef 20%,#301631f2 75%,#54113100);border-block:2px solid #ffd8a1;box-shadow:0 0 30px #ffb26177;padding:10px;rotate:-4deg;color:#ffdf92;text-shadow:0 2px 5px #1b1027;pointer-events:none;font:900 clamp(21px,min(4vw,6vh),49px)/1.3 var(--serif);animation:cut 1.38s both;z-index:2;text-align:center}
+.cutIn small{display:block;font:700 .5em var(--sans);letter-spacing:.18em;color:white}
+.cutIn.duet{background:linear-gradient(90deg,#234d6c00,#2b3268ee 30%,#2b3868ee 65%,#1d457000)}
+.cutIn .face{width:2.2em;height:2.2em}
+@keyframes cut{0%{translate:-90%;opacity:0}14%,80%{translate:0;opacity:1}100%{translate:90%;opacity:0}}
+.spellWave{position:absolute;inset:auto 12% 7%;aspect-ratio:1;border:2px solid;border-radius:100%;box-shadow:0 0 30px,inset 0 0 40px;animation:spellCast .78s both;pointer-events:none}
+.spellWave b{position:absolute;inset:-12% 0;text-align:center;font-size:clamp(15px,min(3vw,5vh),42px);text-shadow:0 0 10px;transform:rotate(var(--angle))}
+@keyframes spellCast{0%{scale:.1;rotate:-90deg;opacity:0}40%{scale:1;opacity:1}100%{scale:1.45;rotate:30deg;opacity:0}}
+@media(max-width:1030px){
+ .burTop .chip{padding-inline:10px;font-size:13px}
+ .burTop>span{font-size:18px;gap:5px}
+ .burSide{padding:12px;gap:8px}
+ .assist{gap:3px;font-size:11px}
+ .burMsg{font-size:14px}
+ .burTurns{gap:7px}
+}
+@media(max-width:810px),(max-aspect-ratio:1/1){
+ .burTop{gap:4px}
+ .burTop .chip{padding-inline:8px;font-size:12px}
+ .burTop .row{gap:3px}
+ .burSide{padding:10px 4%;gap:7px}
+ .burArena:has(.pixelBattle){min-height:0}
+ .beast .fighter,.beast .rival{height:min(40vw,28vh)}
+ .beast :is(.fighter,.rival) .rpgArt{max-width:min(40vw,28vh)}
+ .beast .major .rpgArt{max-width:min(44vw,30vh)}
+ .beast .fighter :is(.sol,.serena){max-width:min(28vw,21vh)}
+ .burArena .trophy{padding:11px 14px;font-size:13px}
+ .trophy h2{font-size:21px}.trophy p{line-height:1.6}
+ .souvenir .rpgArt{width:min(30%,17vh)}
+ .burMoves{grid-template-columns:repeat(3,1fr);gap:4px}
+ .burMoves .btn{font-size:13px;min-height:40px;letter-spacing:-.05em;padding:5px 4px;--cut:polygon(5px 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,5px 100%,0 50%)}
+ .assist{font-size:12px;min-height:40px;gap:8px}
+ .item .treasure{width:40px}
+}
+@media(max-width:420px){
+ .burTop .chip{padding-inline:6px}
+ .burTop .ico{display:none}
+ .burTop>span{font-size:15px}
+ .assist{font-size:11px}
+}
+@media(max-width:370px){
+ .burTop .row{gap:2px}
+ .burTop .chip{padding-inline:4px;font-size:11px}
+ .burMoves .btn{font-size:12px}
+}
+@media(max-height:720px) and (max-width:560px){
+ .burSide{gap:5px;padding:7px 3%}
+ .burMsg{min-height:3em;font-size:13px}
+ .assist .face{width:29px;height:29px}
+ .burMoves .btn{min-height:34px}
+ .beast .fighter,.beast .rival{height:20vh}
+ .beast :is(.fighter,.rival) .rpgArt{max-width:20vh}
+ .beast .major .rpgArt{max-width:22vh}
+ .beast .fighter :is(.sol,.serena){max-width:15vh}
+}
+@media(max-height:640px) and (min-aspect-ratio:1.25){
+ .burTop>span{font-size:14px}
+ .burTop .chip{font-size:12px;padding-inline:8px}
+ .burSide{gap:4px;padding:7px 10px}
+ .burMsg{min-height:3em;font-size:12px;line-height:1.5}
+ .burTurns{gap:4px}
+ .burArena:has(.pixelBattle){min-height:0}
+ .burArena .trophy{padding:8px;font-size:12px;gap:5px}
+ .trophy p{line-height:1.5}.trophy h2{font-size:19px}
+ .burMoves{grid-template-columns:repeat(2,1fr);gap:3px}
+ .assist{min-height:32px;padding:1px}
+ .assist b{font-size:10px}
+ .assist .face{width:29px;height:29px}
+ .beast .fighter,.beast .rival{height:40vh}
+ .beast .fighter :is(.sol,.serena){max-width:29vh}
+ .beast .major .rpgArt{max-width:43vh}
+}
+.beast .mouse2{scale:-1 1}
+.statHero{background-image:linear-gradient(90deg,#170e2550,#180e27df 50%),var(--chamber)}
+.bossStance{font-size:14px;line-height:1.45;color:#b9fff4;background:#140f30d6;border:1px solid #afd6ec88;padding:3px 14px;border-radius:30px;z-index:1;position:relative}
+.burTop .row .chip{--cut:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%)}
+@media(max-width:810px),(max-aspect-ratio:1/1){
+ .bossStance{font-size:12px;padding:2px 10px}
+ .burArena:has(.bossStance) .beast :is(.fighter,.rival){height:min(36vw,26vh)}
+ .burArena:has(.bossStance) .beast .major .rpgArt{max-width:min(37vw,27vh)}
+}
+@media(max-width:560px) and (max-height:720px){
+ .burTop .row .chip{padding-inline:6px}
+ .burSide{gap:4px}
+ .burMsg{min-height:2.85em;line-height:1.4}
+ .burArena:has(.bossStance) .beast :is(.fighter,.rival){height:17vh}
+ .burArena:has(.bossStance) .beast .major .rpgArt{max-width:18vh}
+ .burPad .pad{grid-template-rows:repeat(2,38px);gap:4px}
+ .burSide:not(:has(.burTurns)) .partyBar .face{display:none}
+ .burSide:not(:has(.burTurns)) .assist{min-height:31px;padding:2px;font-size:11px}
+}
+@media(max-width:370px) and (max-height:620px){
+ .burTop .row .chip{font-size:11px;padding-inline:5px}
+ .burTop .row .chip[data-act=burFloors]:disabled{display:none}
+ .burTop .row .chip{min-height:30px}
+ .pixelBattle h2{font-size:17px}
+ .pixelBattle{padding:5px 2%;gap:2px}
+ .burSide .burTurns{gap:3px}
+ .burSide .burTurns .chip{min-height:30px}
+ .burMoves .btn{min-height:31px}
+ .burItems{padding-block:2px}
+ .burStatus .rpgArt{width:35px}
+ .burSide{gap:3px;padding-block:5px}
+ .burMsg{font-size:12px}
+ .burArena:has(.bossStance) .beast :is(.fighter,.rival){height:16vh}
+ .burArena:has(.bossStance) .beast .major .rpgArt{max-width:16vh}
+ .burArena:has(.bossStance) .beast .fighter .rpgArt{max-width:12vh}
+}
+@media(max-height:405px) and (min-aspect-ratio:1.25){
+ .burSide{padding:5px 7px;gap:3px}
+ .burTurns{gap:3px;font-size:12px}
+ .burMoves{grid-template-columns:repeat(3,1fr);gap:2px}
+ .burMoves .btn{font-size:11px;letter-spacing:-.05em;min-height:29px;padding:4px 1px;--cut:polygon(4px 0,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,4px 100%,0 50%)}
+ .burTurns .chip{min-height:29px}
+ .burMsg{min-height:2.85em}
+ .burItems{padding:1px 0}
+ .bagOps .chip{min-height:30px;padding:4px 12px}
+ .burTop .row .chip{min-height:29px}
+ .burArena:has(.bossStance) .beast :is(.fighter,.rival){height:36vh}
+ .burArena:has(.bossStance) .beast .major .rpgArt{max-width:36vh}
+ .bossStance{font-size:12px;line-height:1.25}
+ .burSide .burTurns small{display:inline;margin-left:6px}
+}
+.pixelBattle h2 small{color:#ffe1b9}
+.item.ally:disabled{opacity:.8}
+.item.ally:disabled:not(.joined){background:#eee6e0}
+.cutIn.celebrate{font-size:clamp(16px,min(3.1vw,4.8vh),42px);padding:4px 0;gap:4px}
+.celebrate .rpgArt{width:3.3em;margin-block:-.44em}
+.cutIn.celebrate small{font-size:.53em;letter-spacing:.03em}
+@media(max-width:420px){.cutIn.celebrate small{font-size:10px}}

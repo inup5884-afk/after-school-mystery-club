@@ -169,3 +169,21 @@
 .celebrate .rpgArt{width:3.3em;margin-block:-.44em}
 .cutIn.celebrate small{font-size:.53em;letter-spacing:.03em}
 @media(max-width:420px){.cutIn.celebrate small{font-size:10px}}
+/* Gold chests and the accessory slot */
+.goldCache{width:5%;aspect-ratio:1;translate:-50% -50%;filter:drop-shadow(0 0 3px #fc9)}
+.goldCache:before,.goldCache:after{position:absolute;content:'✦';font:900 clamp(10px,1.6vw,23px)/1 var(--sans);color:#fff8bb;text-shadow:0 0 4px #ffac3d;top:-32%;left:-18%;animation:glimmer 1.4s ease-in-out alternate infinite}
+.goldCache:after{top:45%;left:76%;animation-delay:-1s;font-size:clamp(8px,1.2vw,17px)}
+@keyframes glimmer{from{scale:.58;opacity:.5}to{scale:1.1;opacity:1}}
+.lootCard{padding:12px 14px 17px;border-radius:7px;background:linear-gradient(#17103033,#271632eb),var(--chamber) center/cover;color:white;text-align:center;border:2px solid #a77549}
+.lootCard>div{display:flex;justify-content:center;align-items:center;gap:7%}
+.lootCard .treasure{width:min(31%,19vh,160px);filter:drop-shadow(0 3px 9px #ffcc6d80)}
+.lootCard .treasure+span{animation:appearCharm .58s ease-out both}
+@keyframes appearCharm{0%{opacity:0;transform:translate(-110%,16%) scale(.1)}70%{transform:translateY(-5%) scale(1.07)}100%{opacity:1;transform:none}}
+#pop .lootCard h3{color:#ffdc8e;font:700 clamp(18px,4vw,26px)/1.5 var(--serif);margin:5px 0}
+#pop .lootCard p{margin:0}
+.lootNote{margin:14px 0;line-height:1.8}
+.lootCompare{display:flex;gap:12px;align-items:center;padding:12px;background:#f3e3d5;border-radius:5px;font-size:14px;margin-bottom:9px}
+.lootCompare b{display:block;color:#733154}
+.lootCompare .treasure{width:50px}
+@media(prefers-reduced-motion:reduce){.goldCache:before,.goldCache:after,.lootCard .treasure+span{animation:none}}
+@media(max-height:640px){.lootCompare,.lootNote{font-size:13px;line-height:1.5;margin-block:8px}.lootCard{padding:6px 10px}.lootCard .treasure{width:min(28%,14vh)}}

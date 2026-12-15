@@ -48,7 +48,7 @@ function save(){
  if(!g||slot<0)return false;
  try{g.time=Date.now();localStorage.setItem(key(slot),JSON.stringify(g));return true}catch{toast('保存できません。ブラウザの保存設定をご確認ください。');return false}
 }
-const RELEASE='1.6.0';
+const RELEASE='1.6.1';
 function chapterImage(i){
  return `<div class="chapterArt" style="background-image:url(assets/key${Math.floor(i/2)}.jpg);background-position:center ${i%2?'bottom':'top'}"></div>`;
 }
@@ -72,7 +72,7 @@ function title(){
 function releaseNotes(){
  modal('バージョン情報',`<div class="over">TEST PLAY　／　Ver. ${RELEASE}</div><h3>放課後ミステリークラブ</h3>
  <p class="leadline">全10話に各3通りの真相。登場人物と過ごした放課後を、事件図鑑に残せます。</p>
- <div class="list"><div class="item"><span><b>Ver. 1.6.0　／　星降る庭の探検隊</b>地下が全５階に。部員とチームを組み、19種類のネズミに挑もう。階の主は第二形態に変身！　装備の特殊効果、呪文、専用曲を追加し、レベル上限を30に拡張しました。</span></div><div class="item"><span><b>Ver. 1.5.0　／　四季の学園マップ</b>部室や調査先から、六つの場所へ。生徒に話しかけて証言や後日談を聞き、中庭のスミレと四季の写真を集めよう。終章では好きな季節を歩けます。噴水の下には、ネズミたちの地下迷路が……？</span></div><div class="item"><span><b>Ver. 1.4.0　／　保護者の手帳</b>本編・短編のプレイ時間と進行履歴をこのブラウザに自動で記録。タイトルの「保護者」から日別・話別に確認できます。</span></div><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
+ <div class="list"><div class="item"><span><b>Ver. 1.6.1　／　金の宝箱</b>各階にひとつ、アクセサリーが入った金の宝箱を追加。武器と一緒に装備できます。クリアした階は「宝箱を探す」で再戦せずに探索できます。</span></div><div class="item"><span><b>Ver. 1.6.0　／　星降る庭の探検隊</b>地下が全５階に。部員とチームを組み、19種類のネズミに挑もう。階の主は第二形態に変身！　装備の特殊効果、呪文、専用曲を追加し、レベル上限を30に拡張しました。</span></div><div class="item"><span><b>Ver. 1.5.0　／　四季の学園マップ</b>部室や調査先から、六つの場所へ。生徒に話しかけて証言や後日談を聞き、中庭のスミレと四季の写真を集めよう。終章では好きな季節を歩けます。噴水の下には、ネズミたちの地下迷路が……？</span></div><div class="item"><span><b>Ver. 1.4.0　／　保護者の手帳</b>本編・短編のプレイ時間と進行履歴をこのブラウザに自動で記録。タイトルの「保護者」から日別・話別に確認できます。</span></div><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
  <div class="item"><span><b>証言と証拠の照合</b>証拠を選ぶと中身を確認できます。推理を伝える前に、選び直したい答えだけ修正できます。</span></div>
  <div class="item"><span><b>第6話からの時系列推理</b>手帳を頼りに出来事を並べましょう。第9話からは必要な手順も一つ増えます。</span></div></div>
  <div class="actions">${gold('close','閉じる')}</div>`);

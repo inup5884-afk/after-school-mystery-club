@@ -15,7 +15,7 @@ const Cellar=(()=>{
   '#.###.###.#.###.###.#.#',
   '#.#T..#...#..m..#...#.#',
   '#.#.###.#.###.###.###.#',
-  '#.......#.....#...#T..#',
+  '#....G..#.....#...#T..#',
   '#######################'
 ];
 const w=grid[0].length,h=grid.length,tiles=grid.join(''),start=tiles.indexOf('S');
@@ -31,7 +31,7 @@ const w=grid[0].length,h=grid.length,tiles=grid.join(''),start=tiles.indexOf('S'
    '#M#######.####.##.###.#',
    '#.................#.#.#',
    '#.###.#.###.#######.#.#',
-   '#...#M#.#...#.R...#m..#',
+   '#...#M#.#G..#.R...#m..#',
    '###.#.#.###.#.###.##.##',
    '#T#.#.#...#.#...#.#...#',
    '#.#.#.#.#.#####.#.#.#.#',
@@ -44,7 +44,7 @@ const w=grid[0].length,h=grid.length,tiles=grid.join(''),start=tiles.indexOf('S'
    '#.#####.###.#####.#.#.#',
    '#...#..........T#.....#',
    '#R#.#####.###.#########',
-   '#.#.#...#..M#.......#.#',
+   '#.#.#...#..M#.......#G#',
    '#.#.#.#.###.#.###.#.#.#',
    '#.#...#M......#...#.m.#',
    '#.########.##.#M###.#.#',
@@ -61,7 +61,7 @@ const w=grid[0].length,h=grid.length,tiles=grid.join(''),start=tiles.indexOf('S'
    '#.#.#####.#.###.#.#.#.#',
    '#.........#...........#',
    '#.#.###.###.#####.###.#',
-   '#.#...#...#m..#...#.#.#',
+   '#.#...#...#m..#...#G#.#',
    '#m#.#.#.#.###.#.###.#.#',
    '#...#.#.#...#.#.#T#...#',
    '#.###.#.###.#.#.#.#.#.#',
@@ -86,7 +86,7 @@ const w=grid[0].length,h=grid.length,tiles=grid.join(''),start=tiles.indexOf('S'
    '#.###.#####.###.###.#.#',
    '#.#.......#.....#T#...#',
    '#.#.#####.#######.###.#',
-   '#...m...#..S#........m#',
+   '#...m..G#..S#........m#',
    '#######################'
   ]
  ];
@@ -118,6 +118,29 @@ const floors=[
   ['時渡りの砂時計',15,7,10,'王冠','３ターンごとに集中が１たまる'],
   ['星空のティアラ',19,9,22,'伝説','勝負開始時に守護と集中が満タン']
  ].map(([name,power,guard,magic,rarity,effect])=>({name,power,guard,magic,rarity,effect}));
+ const charms=[
+  ['肉球のお守り','守備力が２上がる','ふわふわの肉球の裏に、マウス王と小さな猫の足跡が並んでいる。'],
+  ['さざ波の髪飾り','勝つたびにMPを４回復','耳に近づけると波音の合間に、小さな拍手が聞こえる。'],
+  ['紅羽のしおり','勝負の経験値が20％増える（端数切り上げ）','「いつかこの物語を、君の声で読んでほしい」インクの乾いた小さな文字。'],
+  ['暁の懐中時計','勝負開始時に集中が１増える（最大２）','針が真夜中を指すと、裏蓋の小さな舞台でネズミの人形がお辞儀する。'],
+  ['星翼のペンダント','攻撃力と魔力が８ずつ上がる','星明かりに透かすと、羽の中に劇場が見えた。客席はもう、空っぽじゃない。']
+ ].map(([name,effect,story])=>({name,effect,story}));
+ const hasGold=d=>!!d.charms?.includes(d.floor);
+ const chestCount=d=>d.found.length+Number(hasGold(d));
+ const chestTotal=d=>floor(d).tiles.match(/[TG]/g).length;
+ const defeated=d=>d.victory||d.cleared.includes(floor(d).tiles.indexOf('B'));
+ function exploreAfterWin(d){
+  if(d.fight||!defeated(d))return false;
+  d.victory=!d.victory;
+  if(!d.victory)d.pos=floor(d).start;
+  log(d,d.victory?'この階の主と握手を交わした。':'勝った相手はそのまま。残りの宝箱を探そう！');
+  return true;
+ }
+ function wearCharm(d,i){
+  if(d.fight||!d.charms?.includes(i))return false;
+  d.charm=d.charm===i?null:i;
+  return true;
+ }
  const spells=[
   ['星のしずく','星明かりを集めて放つ',3,1,'star'],
   ['月のミルク','自分の元気を回復',3,2,'heal'],
@@ -153,18 +176,18 @@ const floors=[
  const progress=d=>(thresholds[level(d)]??d.xp)-d.xp;
  const maxHp=d=>26+level(d)*6;
  const maxMp=d=>6+level(d)*2;
- const power=d=>5+level(d)*2+gear[d.equip].power+(d.lead===0?1+Math.floor(level(d)/3):0);
- const guard=d=>Math.floor(level(d)/3)+gear[d.equip].guard;
- const magic=d=>level(d)*2+gear[d.equip].magic+(d.lead===1?2+Math.floor(level(d)/3):0);
+ const power=d=>5+level(d)*2+gear[d.equip].power+(d.charm===4?8:0)+(d.lead===0?1+Math.floor(level(d)/3):0);
+ const guard=d=>Math.floor(level(d)/3)+gear[d.equip].guard+(d.charm===0?2:0);
+ const magic=d=>level(d)*2+gear[d.equip].magic+(d.charm===4?8:0)+(d.lead===1?2+Math.floor(level(d)/3):0);
  const heal=d=>Math.floor((19+magic(d))*(d.equip===5?1.5:1));
  const cost=(d,s)=>Math.max(1,s.mp-(d.equip===6?2:d.equip===1&&s.id==='star'?1:0));
  const log=(d,msg)=>{d.msg=msg;return msg};
  const restore=d=>{d.hp=maxHp(d);d.mp=maxMp(d)};
  const local=i=>({pos:floors[i].start,cleared:[],wins:[],found:[],victory:false});
- const fresh=()=>({...local(0),floor:0,history:{},unlocked:0,party:[],hp:32,mp:8,xp:0,equip:0,owned:[0],food:2,soda:1,candy:0,fight:null,msg:'ネズミに勝って星を３つ集めよう。金色の王冠がゴールだ。'});
+ const fresh=()=>({...local(0),floor:0,history:{},unlocked:0,charms:[],charm:null,party:[],hp:32,mp:8,xp:0,equip:0,owned:[0],food:2,soda:1,candy:0,fight:null,msg:'ネズミに勝って星を３つ集めよう。金色の王冠がゴールだ。'});
  // Old saves already contain all B1 positions, inventory and any unfinished turn.
  function prepare(d,lead,members){
-  d.floor??=0;d.history??={};
+  d.floor??=0;d.history??={};d.charms??=[];d.charm??=null;
   d.unlocked??=(d.victory||d.owned.includes(4)?1:0);
   if(d.lead!==lead){d.lead=lead;d.party=[1-lead]}
   d.party=(d.party||[]).filter(id=>id!==lead&&members.includes(id)&&skills[id]).slice(0,2);
@@ -220,10 +243,15 @@ const floors=[
   if(tile==='B'&&d.wins.length<room.need){log(d,`「挑戦には星が${room.need}つ必要だよ。あと${room.need-d.wins.length}つ！」`);return 'gate'}
   if('mMRB'.includes(tile)&&!d.cleared.includes(to)){
    const e=foes[rank(to,d)];
-   d.fight={at:to,hp:e.hp,focus:d.equip===8?2:d.equip===3?1:0,shield:d.equip===8?2:0,phase:1,turn:1,used:[]};
+   d.fight={at:to,hp:e.hp,focus:d.equip===8?2:Number(d.equip===3)+Number(d.charm===3),shield:d.equip===8?2:0,phase:1,turn:1,used:[]};
    log(d,(e.rare?'珍しい影が飛び出した！　':'')+e.name+'が勝負を申し込んだ！');return 'fight';
   }
   d.pos=to;
+  if(tile==='G'&&!hasGold(d)){
+   d.charms.push(d.floor);restore(d);
+   log(d,'金の宝箱から「'+charms[d.floor].name+'」を発見！　元気・MPが全回復した。');
+   return 'gold';
+  }
   if(tile==='T'&&!d.found.includes(to)){
    d.found.push(to);d.food++;d.soda++;restore(d);
    const id=[1,2,3].find(i=>!d.owned.includes(i));
@@ -234,7 +262,7 @@ const floors=[
    log(d,`「${id?gear[id].name:'金平糖'}」とたい焼き、ラムネ！　全回復。${bonus|| (id?'ステータスから装備しよう。':'')}`);return 'loot';
   }
   if(tile==='S'){restore(d);log(d,'階段でひと休み。元気とMPが全回復した。');return 'rest'}
-  log(d,d.wins.length>=room.need?'この階の主に挑戦できる。大技の予告を見逃さないで。':'星をあと'+(room.need-d.wins.length)+'つ集めよう。階段と宝箱で全回復。');
+  log(d,defeated(d)?(chestCount(d)===chestTotal(d)?'この階の宝箱は全部開けた！':'残りの宝箱を探そう。') : d.wins.length>=room.need?'この階の主に挑戦できる。大技の予告を見逃さないで。':'星をあと'+(room.need-d.wins.length)+'つ集めよう。階段と宝箱で全回復。');
   return 'step';
  }
 function aid(d,id){
@@ -296,7 +324,8 @@ function aid(d,id){
  function victory(d,e){
   const f=d.fight,room=floor(d);
   d.fight=null;d.pos=f.at;d.cleared.push(f.at);
-  const amount=Math.min(e.xp,thresholds.at(-1)-d.xp),message=gain(d,amount);
+  const amount=Math.min(d.charm===2?Math.ceil(e.xp*1.2):e.xp,thresholds.at(-1)-d.xp),message=gain(d,amount);
+  if(d.charm===1)d.mp=Math.min(maxMp(d),d.mp+4);
   const xp=amount?`経験値 +${amount}。`:'Lv.MAX。';
   if(e.boss){
    d.victory=true;d.unlocked=Math.max(d.unlocked,Math.min(floors.length-1,d.floor+1));
@@ -369,6 +398,6 @@ function aid(d,id){
   }
   return changed?'change':'turn';
  }
- return {grid,w,h,start,tiles,offsets,floors,floor,foes,enemy,rank,level,maxHp,maxMp,power,guard,magic,heal,cost,progress,gear,skills,spells,consumables,usable,training,fresh,prepare,travel,toggle,aid,path,move,strong,stance,play};
+ return {grid,w,h,start,tiles,offsets,floors,floor,foes,enemy,rank,level,maxHp,maxMp,power,guard,magic,heal,cost,progress,gear,charms,wearCharm,hasGold,chestCount,chestTotal,defeated,exploreAfterWin,skills,spells,consumables,usable,training,fresh,prepare,travel,toggle,aid,path,move,strong,stance,play};
 })();
 if(typeof module!=='undefined')module.exports=Cellar;

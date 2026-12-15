@@ -152,3 +152,37 @@ for(const lead of founders)test(`${lead?'セレナ':'ソル'}と相棒だけで�
  assert.equal(d.owned.length,9);assert.equal(d.unlocked,4);
  assert.equal(D.travel(d,5),false);assert.ok(D.travel(d,1));assert.ok(d.victory);assert.ok(D.travel(d,4));assert.ok(d.victory);
 });
+test('各階に金の宝箱１個。踏破済みの階も再戦せずに回収でき、再開や周回で重複しない',()=>{
+ let d=expedition();d.unlocked=4;
+ for(let i=0;i<5;i++){
+  if(i)assert.ok(D.travel(d,i));
+  const r=D.floor(d),gold=positions(d,'G');
+  assert.equal(gold.length,1);assert.equal(D.chestTotal(d),5);
+  const route=D.path(r.start,gold[0],d);
+  assert.equal(route.at(-1),gold[0]);assert.ok(!route.includes(r.tiles.indexOf('B')));
+  d.pos=r.tiles.indexOf('B');d.found=positions(d,'T');d.victory=true;
+  d.cleared=positions(d,'mMRB');d.wins=positions(d,'mMR');
+  assert.equal(D.wearCharm(d,i),false);
+  assert.ok(D.exploreAfterWin(d));assert.ok(D.defeated(d));
+  for(const step of route)assert.equal(D.move(d,step),step===gold[0]?'gold':'step');
+  assert.ok(D.hasGold(d));assert.equal(D.chestCount(d),5);
+  assert.ok(D.wearCharm(d,i));d=reload(d);assert.equal(d.charm,i);
+  assert.ok(D.exploreAfterWin(d));assert.ok(d.victory);assert.ok(D.training(d));
+  assert.equal(encounter(d,'G'),'step');assert.equal(d.charms.length,i+1);
+ }
+ D.prepare(d,1,founders);assert.deepEqual(d.charms,[0,1,2,3,4]);assert.equal(d.charm,4);
+});
+test('武器とアクセサリーを１つずつ装備でき、守備、回復、経験値、集中、攻撃と魔力に反映する',()=>{
+ const d=expedition();d.equip=3;d.charms=[0,1,2,3,4];
+ const guard=D.guard(d),power=D.power(d),magic=D.magic(d);
+ assert.ok(D.wearCharm(d,0));assert.equal(D.guard(d),guard+2);
+ assert.ok(D.wearCharm(d,4));assert.equal(D.guard(d),guard);
+ assert.equal(D.power(d),power+8);assert.equal(D.magic(d),magic+8);assert.equal(d.equip,3);
+ assert.ok(D.wearCharm(d,4));assert.equal(d.charm,null);
+ D.wearCharm(d,3);encounter(d,'m');assert.equal(d.fight.focus,2);
+ assert.equal(D.wearCharm(d,1),false);D.play(d,'run');
+ d.xp=80;D.training(d);D.wearCharm(d,1);d.mp=1;
+ encounter(d,'m');assert.equal(D.play(d,'paw'),'win');assert.equal(d.mp,5);
+ D.training(d);D.wearCharm(d,2);encounter(d,'m');
+ assert.equal(D.play(d,'paw'),'practice');assert.equal(d.xp,98);
+});

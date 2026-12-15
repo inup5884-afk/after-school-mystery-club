@@ -22,6 +22,7 @@ const sprite=(file,n,cols,rows,label,cls='')=>`<span class="rpgArt ${cls}" role=
   let figures='';
   const tiles=D.floor(d).tiles;
   for(let i=0;i<tiles.length;i++){
+   if(tiles[i]==='G'&&!D.hasGold(d))figures+=`<i class="mazeFig goldCache" style="${at(i)}" role="img" aria-label="金の宝箱"></i>`;
    if('mMRB'.includes(tiles[i])&&!d.cleared.includes(i)){
     const r=D.rank(i,d),e=D.foes[r];
     figures+=`<i style="${at(i)}" class="mazeFig ${e.rare?'rare':e.boss?'boss':''}">${portrait('mouse',r)}</i>`;
@@ -37,9 +38,10 @@ const sprite=(file,n,cols,rows,label,cls='')=>`<span class="rpgArt ${cls}" role=
   ['#624360','#72505f','#73576a','#634356','#f0b265','#381f31','#332337','#ffc05c98'],
   ['#484684','#494575','#455797','#4a5997','#a491e2','#222445','#232949','#d697ffac']
  ];
- function box(ctx,x,y){
+ function box(ctx,x,y,gold=false){
   for(const [a,b,w,h,c] of [[0,2,14,10,'#180d27'],[1,1,12,10,'#ffcd68'],[2,2,10,8,'#a9402b'],[1,5,12,2,'#ffe381'],[5,4,4,4,'#f69130'],[6,5,2,2,'#411c44']]){
-   ctx.fillStyle=c;ctx.fillRect(x+a,y+b,w,h);
+   ctx.fillStyle=gold?({'#a9402b':'#fdb225','#ffcd68':'#fff595','#ffe381':'#fff9df','#f69130':'#c37705'}[c]||c):c;
+   ctx.fillRect(x+a,y+b,w,h);
   }
  }
  function paint(canvas,d){
@@ -71,6 +73,10 @@ const sprite=(file,n,cols,rows,label,cls='')=>`<span class="rpgArt ${cls}" role=
     rect('#17142e',x,y,20,20);rect(i%3?c[5]:c[6],x+1,y+1,19,19);
     rect('#403857',x+3,y+2,13,1);rect('#372f52',x+2,y+3,1,9);rect('#3e375b',x+i%11+3,y+12,3,2);
     if(tile==='S')for(let j=0;j<4;j++)rect('#77c8bf',x+3+j*2,y+4+j*4,14-j*2,2);
+    if(tile==='G'&&!D.hasGold(d)){
+     circle(x+10,y+10,22,'#ffda4aed');
+     ctx.save();ctx.translate(x+1,y+2);ctx.scale(1.28,1.28);box(ctx,0,0,true);ctx.restore();
+    }
     if(tile==='T'&&!d.found.includes(i)){
      if(d.party.includes(5))circle(x+10,y+10,20,'#89ffeabf');
      box(ctx,x+3,y+4);
@@ -96,7 +102,7 @@ const sprite=(file,n,cols,rows,label,cls='')=>`<span class="rpgArt ${cls}" role=
  function status(d){
   const room=D.floor(d);
   return `<div class="burStatus">${portrait('hero')}<div><b>${cast[g.lead]}　Lv.${D.level(d)}</b><span>元気 ${d.hp} / ${D.maxHp(d)}</span>${meter(d.hp,D.maxHp(d))}<small>MP ${d.mp} / ${D.maxMp(d)}　${D.progress(d)?'次まで '+D.progress(d)+' EXP':'Lv.MAX'}</small></div></div>
-  ${d.fight||d.victory?'':`<div class="burItems"><b>★ ${d.wins.length} / ${room.count}</b><span>たい焼き × ${d.food}</span><span>宝箱 ${d.found.length} / ${room.tiles.split('T').length-1}</span></div>`}${team(d)}`;
+  ${d.fight||d.victory?'':`<div class="burItems"><b>★ ${d.wins.length} / ${room.count}</b><span>たい焼き × ${d.food}</span><span>宝箱 ${D.chestCount(d)} / ${D.chestTotal(d)}</span></div>`}${team(d)}`;
  }
  function battle(d){
   const f=d.fight,e=D.enemy(d),big=D.strong(f),stance=D.stance(d);
@@ -107,8 +113,8 @@ const sprite=(file,n,cols,rows,label,cls='')=>`<span class="rpgArt ${cls}" role=
  const pad=()=>`<div class="pad">${['↑','←','↓','→'].map((s,i)=>bt('burStep:'+i,s,'','pad-'+i,D.floor(g.cellar).tiles[g.cellar.pos+D.offsets[i]]==='#')).join('')}</div>`;
  function controls(d){
   const f=d.fight;
-  if(d.victory)return `<div class="actions">${d.floor<4?gold('burGo:'+(d.floor+1),`地下${d.floor+2}階へ`):gold('burLeave','地上へ戻る')}${bt('burAgain','この階で再戦')}</div>`;
-  if(!f)return `<div class="bagOps">${chip('burMagic','呪文')}${chip('burBag','道具')}${chip('burTrain','再戦')}</div><div class="burPad">${pad()}<div>行き先をタップ<br>または矢印で移動</div></div>`;
+  if(d.victory)return `<div class="actions">${d.floor<4?gold('burGo:'+(d.floor+1),`地下${d.floor+2}階へ`):gold('burLeave','地上へ戻る')}${D.chestCount(d)<D.chestTotal(d)?bt('burSearch','宝箱を探す'):''}${bt('burAgain','この階で再戦')}</div>`;
+  if(!f)return `<div class="bagOps">${chip('burMagic','呪文')}${chip('burBag','道具')}${D.defeated(d)?chip('burSearch','探索終了'):chip('burTrain','再戦')}</div><div class="burPad">${pad()}<div>行き先をタップ<br>または矢印で移動</div></div>`;
   const skills=[f.shield&&`守護 ${f.shield}`,f.song&&`旋律 ${f.song}`,f.scan&&('弱点 '+(D.enemy(d).weak==='magic'?'呪文':'打撃')),f.echo&&'一撃強化'].filter(Boolean);
   return `<div class="burTurns"><div>第 ${f.turn} ターン　集中 ${'◆'.repeat(f.focus)+'◇'.repeat(2-f.focus)}${skills.length?'<small>'+skills.join(' ・ ')+'</small>':''}</div>
    <div class="burMoves">${bt('burPaw','ねこパンチ')}${bt('burGuard','まもる')}${gold('burDash','流星ジャンプ','',f.focus<2)}${bt('burMagic','呪文')}${bt('burBag','道具')}${bt('burStats','装備確認')}</div>${chip('burRun','引き返す')}</div>`;
@@ -180,6 +186,7 @@ const sprite=(file,n,cols,rows,label,cls='')=>`<span class="rpgArt ${cls}" role=
    $('.burPad .pad').outerHTML=pad();
   }else{
    commit();orchestra.cue(kind==='fight'?'clash':kind==='gate'?'alert':'clue');
+   if(kind==='gold')chest(d);
    if(kind==='fight'){
     const e=D.enemy(d);
     if(e.boss||e.rare)banner(e.boss?'階の主　登場':'希少種に遭遇',e.name);
@@ -202,7 +209,7 @@ function party(d){
  function floors(d){
   const rows=D.floors.map((room,i)=>{
    const state=i===d.floor?d:d.history[i],locked=i>d.unlocked;
-   const info=locked?'前の階の主に勝つと開放':`目安 Lv.${room.min}　★ ${state?.wins.length||0} / ${room.count}　${state?.victory?'踏破済み':'挑戦に必要な星 '+room.need}`;
+   const info=locked?'前の階の主に勝つと開放':`目安 Lv.${room.min}　★ ${state?.wins.length||0} / ${room.count}　${state?.victory||state?.cleared.includes(room.tiles.indexOf('B'))?'踏破済み':'必要な星 '+room.need}　${d.charms.includes(i)?'金の宝箱 ✓':'金の宝箱 未発見'}`;
    return bt(`burGo:${i}`,`<span><b>地下${i+1}階　${room.name}${i===d.floor?'　◆ 現在地':''}</b>${info}</span>`,'','item',locked||i===d.floor);
   }).join('');
   modal('地下探検隊',`<p class="dim">行ったことのある階は、前の位置から再開します。階を移ると元気・MPが全回復します。</p><div class="list">${rows}</div><div class="actions">${gold('close','戻る')}</div>`);
@@ -245,6 +252,25 @@ function party(d){
   $('.beast').append(burst);
   setTimeout(()=>burst.remove(),1100);
  }
+ const charmArt=i=>sprite('charms',i+1,3,2,D.charms[i]?.name||'金の宝箱','treasure');
+ function chest(d){
+  const i=d.floor,a=D.charms[i],previous=D.charms[d.charm];
+  orchestra.phrase([523,659,784,1047,1318,1568],.092);
+  modal('金の宝箱を開けた！',`<section class="lootCard" style="--chamber:url(assets/${backdrop(i)}.webp)">
+   <div>${charmArt(-1)}${charmArt(i)}</div><h3>${a.name}</h3><p>${a.effect}</p></section>
+   <p class="lootNote">${a.story}</p>
+   <div class="lootCompare">${previous?charmArt(d.charm):''}<div>${previous?`<b>装備中　${previous.name}</b>${previous.effect}`:'アクセサリーは武器と一緒に１つ装備できます。'}</div></div>
+   <p class="dim">持ち帰った品はステータスで付け替えられます。</p>
+   <div class="actions">${bt('close','しまう')}${gold('burPut:'+i,previous?'付け替える':'今すぐ装備')}</div>`);
+  ClubTracker.update(null,D.floor(d).name+'・金の宝箱を発見');
+ }
+ function accessories(d){
+  const list=d.charms.slice().sort((a,b)=>a-b).map(i=>{
+   const a=D.charms[i],worn=d.charm===i;
+   return bt(`burCharm:${i}`,`${charmArt(i)}<span><b>${a.name}${worn?'　◆ 装備中':''}</b>${a.effect}</span>`,'','item ally'+(worn?' joined':''),!!d.fight);
+  }).join('');
+  return `<h3>アクセサリー　／　${d.charms.length} 個</h3><p class="dim">${!list?'各階に１つある金の宝箱を探してみよう。':d.fight?'勝負が終わると変更できます。':'１つ装備できます。装備中の品を押すと外せます。'}</p><div class="list">${list}</div>`;
+ }
  function stats(d){
   const equips=d.owned.map(i=>{
    const a=D.gear[i];
@@ -254,6 +280,7 @@ function party(d){
   <p>経験値 ${d.xp}　${D.progress(d)?'次まで '+D.progress(d):'MAX'}</p>
   <div class="statLine">元気 ${d.hp} / ${D.maxHp(d)}${meter(d.hp,D.maxHp(d))}MP ${d.mp} / ${D.maxMp(d)}${meter(d.mp,D.maxMp(d),'mp')}</div>
   <b>攻撃力 ${D.power(d)}　守備力 ${D.guard(d)}　魔力 ${D.magic(d)}</b></div></section>
+  ${accessories(d)}
   <h3>武器　／　${D.gear[d.equip].name}</h3>
   <p class="dim">${d.fight?'勝負が終わると装備を変更できます。':'手に入れた武器を選んで装備できます。'}</p>
   <div class="list gearList">${equips}</div>
@@ -283,7 +310,7 @@ function party(d){
   if(!active())return;
   const d=g.cellar;
   switch(a){
-   case 'burHelp':modal('地下探検のしおり',`<p class="leadline">行き先をタップするか、十字ボタン・矢印キー・WASDで移動。ここは${D.floor(d).name}。ネズミに勝って星を${D.floor(d).need}つ集めたら、王冠の印へ。光る星の印は珍しいネズミです。</p><p class="leadline">階段と宝箱で全回復。「ステータス」で装備を選び、「編成」で部員を２人まで連れていけます。勝負では仲間の顔を押して応援を頼もう。１人につき１回、ターンを使わずに発動します。</p><p class="leadline">パンチで集中が１増え、まもると満タン。大技の予告が出たらまもって、次は流星ジャンプ！　階の主は元気が半分になると姿が変わり、大技の間隔が短くなります。地下３階からは相手の元気の下に出る予告にも注目。パンチとジャンプが打撃、それ以外の攻撃は呪文です。</p><p class="leadline">負けても星と経験値は残ります。「再戦」で最大Lv.30まで育てられます。勝負の途中でも地上に戻れます。</p><div class="actions">${gold('close','探検に戻る')}</div>`);return;
+   case 'burHelp':modal('地下探検のしおり',`<p class="leadline">行き先をタップするか、十字ボタン・矢印キー・WASDで移動。ここは${D.floor(d).name}。ネズミに勝って星を${D.floor(d).need}つ集めたら、王冠の印へ。光る星の印は珍しいネズミです。</p><p class="leadline">階段と宝箱で全回復。各階に１つ、光る金の宝箱には特別なアクセサリーが入っています。「ステータス」で装備を選び、「編成」で部員を２人まで連れていけます。勝負では仲間の顔を押して応援を頼もう。１人につき１回、ターンを使わずに発動します。</p><p class="leadline">パンチで集中が１増え、まもると満タン。大技の予告が出たらまもって、次は流星ジャンプ！　階の主は元気が半分になると姿が変わり、大技の間隔が短くなります。地下３階からは相手の元気の下に出る予告にも注目。パンチとジャンプが打撃、それ以外の攻撃は呪文です。</p><p class="leadline">負けても星と経験値は残ります。「再戦」で最大Lv.30まで育てられます。勝負の途中でも地上に戻れます。</p><div class="actions">${gold('close','探検に戻る')}</div>`);return;
    case 'burFloors':if(!d.fight)floors(d);return;
    case 'burGo':if(D.travel(d,i)){commit();orchestra.cue('clue');ClubTracker.update(null,'地下'+(i+1)+'階・'+D.floor(d).name)}return;
    case 'burParty':party(d);return;
@@ -291,6 +318,9 @@ function party(d){
    case 'burAid':if(D.aid(d,i)){commit();banner(cast[i]+'の応援',D.skills[i].name,i);orchestra.phrase([523,659,784,1047],.08)}return;
    case 'burLeave':commit({under:false});return;
    case 'burAgain':if(d.victory&&D.training(d))commit();return;
+   case 'burSearch':if(D.exploreAfterWin(d))commit();return;
+   case 'burPut':if(D.wearCharm(d,i)){d.msg='「'+D.charms[i].name+'」を装備！　'+D.charms[i].effect;commit();orchestra.cue('clue')}return;
+   case 'burCharm':if(D.wearCharm(d,i)){save();orchestra.cue('clue');stats(d)}return;
    case 'burStats':stats(d);return;
    case 'burTrain':modal('ネズミたちと再戦',`階段からもう一度出発し、全てのネズミと再戦できます。経験値と装備、星は残ります。宝箱は開けたままです。<div class="actions">${bt('close','戻る')}${gold('burPractice','再戦する')}</div>`);return;
    case 'burPractice':if(D.training(d))commit();return;

@@ -88,7 +88,7 @@ const Cross=(()=>{
   if(trial.requires&&!state.pressed.includes(card))return 'press';
   return card!==trial.disputed?'statement':id===trial.proof?'strike':'wrong';
  }
- const special=()=>view==='love'?Love:view==='rain'?Rain:null;
+ const special=()=>view==='love'?Love:view==='rain'?Rain:view==='chamber'?Chamber:null;
  const game=()=>special()?.record()??g;
  function setting(){
   if(special())return special().trial();
@@ -111,7 +111,7 @@ const Cross=(()=>{
   const other=t.art?expression(t.art[0],t.art[1],hit||s.reading?1:0,'accused'):art(hit||s.reading?3:2,'accused');
   const heart=talk&&view==='love'&&r.round<2;
   const tabs=s.order.map((n,i)=>bt('xLine:'+i,`${i+1}${heart&&n===0?r.hearts.includes(r.round)?' ♥':' ♡':s.pressed.includes(n)?' ✓':''}`,'','lineTab'+(s.index===i?' chosen':''))).join('');
-  const top=special()?special().header(view==='rain'?'恋文裁判Ⅱ':'恋文裁判'):header('証言対決');
+  const top=special()?special().header('証言対決'):header('証言対決');
   const aide=hit?'提示　'+t.facts[phase==='strike'?t.proof:t.counter[1]][0]:counter?'別の証拠で反論をくつがえそう':t.requires?'気になる証言を揺さぶり、証拠を示そう':'証拠と食い違う証言を選ぼう';
   const controls=hit?gold('xNext',phase==='strike'&&t.counter?'相手の反論を聞く':'返事を聞く','play'):counter?gold('xEvidence','反論に証拠を示す','lens'):`${bt('xPress',s.reading?'元の証言':s.pressed.includes(id)?'追加証言':'揺さぶる','book')}${gold('xEvidence','証拠を示す','lens')}${special()?bt('xAdvice','相談する','heart'):bt('empathy','共感する','heart')}`;
   const arrow=(n,to,label)=>talk?`<button data-act="xLine:${to}" class="quoteArrow" aria-label="${label}">${n}</button>`:'';

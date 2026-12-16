@@ -195,16 +195,6 @@ const Rain=(()=>{
  const record=()=>state;
  const trial=()=>witness;
  const art=n=>`<div class="loveArt rainArt" style="background-position:${n%2*100}% ${n>1?100:0}%"></div>`;
- function shelf(){
-  const items=[
-   ['loveOpen','Ⅰ','きみに届く前に','消えた恋文を、開封せずに捜せ。','loveScenes',Love.load()],
-   ['rainOpen','Ⅱ','雨上がりの「はい」','二人の声が、恋の証拠になる？','rainScenes',load()]
-  ];
-  modal('恋文裁判　特別編',`<div class="radioShelf">${items.map(([action,n,title,tag,pic,saved],i)=>
-   bt(action,`<span class="loveArt" style="background-image:url(assets/${pic}.webp);background-position:${i?'left':'right'} top"></span>
-   <strong>第${n}話</strong><b>${title}</b><span>${tag}</span><small>${saved?(saved.phase==='done'?'事件記録':'つづきから')+'　◆　結末 '+saved.ends.length+' / 2':'はじめから'}</small>`,'','radioCase')
-  ).join('')}</div><p class="dim">どちらからでも遊べます。進行は作品ごとに自動保存します。</p>`);
- }
  function header(title){
   return `<div class="top letterHead rainHead"><span class="label">${icon('heart')}${title}</span><div class="row">${state?chip('rainBook','記録','book'):''}${chip('sound','音量','sound')}${chip('rainExit',state?'中断':'戻る','home')}</div></div>`;
  }
@@ -215,17 +205,7 @@ const Rain=(()=>{
   if(state?.phase==='trial')return state.cross.phase==='testimony'?'trial':'pursuit';
   return ['files','pair'].includes(state?.phase)?'mystery':'rain';
  }
- function cover(){
-  view='rain';state=null;pop.close();
-  const saved=load();
-  screen('特別編　Ⅱ',`<section class="loveCover rainCover">
-   ${art(0)}<div class="loveCopy"><small>学園祭　緊急審議</small><h1>恋文裁判<span>Ⅱ</span></h1><h2>雨上がりの「はい」</h2>
-   <p>「僕と、つきあってください」「はい、喜んで！」<br>ふたりとも、本物の声。なのに、嘘。</p>
-   <div class="actions">${saved?gold('rainResume',saved.phase==='done'?'事件記録を開く':'つづきから','book'):''}
-   ${bt('rainPick',saved?'最初から':'開廷する','heart',saved?'btn':'btn gold')}</div>
-   <p class="letterNote">独立した自動保存　◆　結末 ${saved?.ends.length||0} / 2</p></div>
-  </section>`);
- }
+ function cover(){Chamber.open(7)}
  function update(changes={}){
   pop.close();Object.assign(state,changes);save();renderRain();
  }
@@ -236,7 +216,7 @@ const Rain=(()=>{
  function won(){update({phase:'hearing',cross:null,page:0})}
  function book(){
   const list=state.seen.slice().sort((a,b)=>a-b).map(i=>`<div class="item"><span><b>${records[i][0]}</b>${records[i][1]}</span></div>`).join('');
-  modal('雨上がりの「はい」',`<div class="over">${phases[state.phase]}　／　記録 ${state.seen.length} / 7</div><p class="note">争点　この録音は、公開してよい本当の告白だったのか。</p><div class="list">${list}</div>${state.umbrella?'<p class="evidenceClaim">内緒の証言　◆　水色の折り紙は、二人だけのしおり。結末に二人の会話が加わります。</p>':''}<div class="actions">${gold('close','戻る')}</div>`);
+  modal('雨音の切れ目',`<div class="over">${phases[state.phase]}　／　記録 ${state.seen.length} / 7</div><p class="note">争点　この録音は、公開してよい本当の告白だったのか。</p><div class="list">${list}</div>${state.umbrella?'<p class="evidenceClaim">内緒の証言　◆　水色の折り紙は、二人だけのしおり。結末に二人の会話が加わります。</p>':''}<div class="actions">${gold('close','戻る')}</div>`);
  }
  function dialogue(){
   return linesFor(state);
@@ -253,7 +233,7 @@ const Rain=(()=>{
   const [who,words,pic,call]=lines[page];
   const name=who==='lead'?cast[lead]:who==='mate'?cast[1-lead]:who;
   const label=page===lines.length-1?nextLabel[after[phase]]:'次へ';
-  screen(phase==='extra'?'おまけ放送':'恋文裁判Ⅱ',`<section class="letterNovel rainNovel">
+  screen(phase==='extra'?'おまけ放送':'雨音の切れ目',`<section class="letterNovel rainNovel">
    <div class="sceneCrop">${art(pic)}${call?`<strong class="shout">${call}</strong>`:''}</div>
    <button data-act="rainNext" class="letterLine"><span><b>${name}</b>${words}</span><small>▼</small></button>
    <div class="spread">${bt('rainBack','戻る','','chip',page===0)}<span>${page+1} / ${lines.length}</span>${gold('rainNext',label,'play')}</div>
@@ -354,11 +334,11 @@ const Rain=(()=>{
  }
  function verdict(){
   const done=state.phase==='done',bonus=state.ends.length===2;
-  const buttons=done?(bonus?bt('rainExtra','おまけ放送','heart'):'')+bt('rainReplay','別の提案をする','book')+gold('rainExit',g?'部室へ':'タイトルへ','home'):
+  const buttons=done?(bonus?bt('rainExtra','おまけ放送','heart'):'')+bt('rainReplay','別の提案をする','book')+gold('rainExit','事件一覧へ','book'):
    bt('rainEnd:0','訂正だけ流して、二人で帰る','heart')+bt('rainEnd:1','二人の生放送に切り替える','heart');
   screen(done?'事件記録':'最後の提案',`<section class="letterNovel finishLetter">
    <div class="sceneCrop">${art(done?2+state.end:1)}</div>
-   <div class="paper"><div class="over">${done?'結末　'+state.ends.length+' / 2':'判決　／　公認発表を取り消す'}</div>
+   <div class="paper"><div class="over">${done?'結末　'+state.ends.length+' / 2　◆　'+Chamber.theme(7):'判決　／　公認発表を取り消す'}</div>
    <h2>${done?titles[state.end]:'５時の放送枠をどうする？'}</h2>
    <p>${done?(bonus?'二つの結末を記録。放送部からおまけの録音が届きました。':'もう一つの結末を読むと「おまけ放送」が届きます。'):'誤報の訂正は議長に頼んだ。そのあとの時間をどう過ごすか、二人に提案しよう。'}</p></div>
    <div class="actions">${buttons}</div></section>`);
@@ -377,14 +357,13 @@ const Rain=(()=>{
   }
  }
  function act(a,i){
-  if(a==='romance'){shelf();return true}
-  if(a==='rainOpen'){cover();return true}
+  if(a==='rainOpen'){view='rain';state=null;pop.close();return true}
   if(view!=='rain'||!a.startsWith('rain'))return false;
   if(a!=='rainPlay')clearSound();
   switch(a){
-   case 'rainExit':state=null;pop.close();if(g)render();else title();break;
+   case 'rainExit':state=null;Chamber.shelf();break;
    case 'rainPick':
-    modal('弁論する主人公を選ぶ',`<p>${load()?'選ぶと第Ⅱ話の進行を最初から始めます。発見した結末は残ります。':'もう一人が相棒として審議を支えます。第Ⅰ話と本編の記録はそのままです。'}</p><div class="pick">${[1,0].map(n=>bt('rainStart:'+n,face(n)+`<b>${cast[n]}</b>`,'','chooseCounsel')).join('')}</div>`);break;
+    modal('弁論する主人公を選ぶ',`<p>${load()?'選ぶとこの事件の進行を最初から始めます。発見した結末は残ります。':'もう一人が相棒として審議を支えます。ほかの事件と本編の記録はそのままです。'}</p><div class="pick">${[1,0].map(n=>bt('rainStart:'+n,face(n)+`<b>${cast[n]}</b>`,'','chooseCounsel')).join('')}</div>`);break;
    case 'rainStart':state=fresh(i,load()?.ends);update();break;
    case 'rainResume':state=load();if(state)renderRain();else cover();break;
    case 'rainBook':book();break;
@@ -410,6 +389,6 @@ const Rain=(()=>{
   }
   return true;
  }
- return {act,record,update,header,trial,won,track,phases,signal,clips,matches,pairMatch,fresh,valid,clearSound,syncCaptions};
+ return {act,record,update,header,trial,won,track,phases,signal,clips,matches,pairMatch,fresh,valid,clearSound,syncCaptions,load};
 })();
 if(typeof module!=='undefined')module.exports=Rain;

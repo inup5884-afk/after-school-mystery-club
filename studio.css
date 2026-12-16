@@ -1,0 +1,245 @@
+/* 表題画面 */
+#scene.home.launch{background-position:74% 47%}
+#scene.home.launch:after{background:linear-gradient(90deg,#040d20a6,#10132d6b 31%,transparent 55%),linear-gradient(0deg,#130b23ab,transparent 16%)}
+#app:has(.brand20){padding-block:14px}
+.launch+#app .homebox{width:min(39vw,630px);gap:clamp(16px,3.3svh,48px);margin:auto 0}
+.brand20{color:#fff2d8;max-width:100%}
+.brandOver{display:flex;align-items:center;gap:14px;font:600 clamp(10px,1.04vw,16px) Georgia;letter-spacing:.21em;color:var(--gold);white-space:nowrap}
+.brandOver:before,.brandOver:after,.sideLine:before,.sideLine:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#eaca88)}
+.brandOver:after,.sideLine:after{transform:rotate(180deg)}
+.wordmark{font:900 min(6.25vw,9.7svh)/1.05 var(--serif);margin:.16em 0 .26em;color:#fff5de;letter-spacing:-.035em;filter:drop-shadow(0 4px 0 #5e293a);white-space:nowrap}
+.wordmark span{display:block;font-size:.85em;letter-spacing:.085em}
+.wordmark .ico{height:.77em;width:.77em;color:#ffcf79;margin:0 .1em}
+.wordmark span:first-child .ico{transform:rotate(-14deg);width:.65em}
+.brand20 .tag{font-size:clamp(14px,1.22vw,19px);letter-spacing:.19em}
+.homeMenu{display:grid;gap:clamp(6px,1.12vh,14px);width:min(100%,clamp(304px,26vw,435px))}
+.homeMenu .btn{min-height:clamp(45px,7.2svh,62px);font-size:clamp(17px,1.48vw,23px)}
+.homeMenu .btn:disabled{opacity:.65}
+.launch+#app .chip:after{background:linear-gradient(#1d203aef,#0d1528ec)}
+.homeMenu .btn:not(.gold):after{background:linear-gradient(#303857f5,#0c152bed)}
+.homeMenu .sideLine{display:flex;align-items:center;gap:12px;color:#ffe3ae;font:600 13px var(--serif);letter-spacing:.35em}
+.homeMenu .btn.sideEntry:after{background:linear-gradient(#813456f7,#4c1f42f5)}
+.homeMenu .btn.teachEntry:after{background:linear-gradient(#1b5258fa,#0b3038f5)}
+.sideEntry small{font:600 12px var(--sans);padding-left:12px;border-left:1px solid #ffdfbf77;color:#ffdfb2;letter-spacing:.04em}
+.launch+#app .colophon{color:#ffebd7;background:#0a1125b5;border-bottom:1px solid #dfb789;padding:6px 15px}
+.launch+#app .titletools{z-index:2}
+@media(min-width:770px) and (max-height:700px){
+ .launch+#app .homebox{gap:12px}
+ .wordmark{font-size:8.9svh}
+ .homeMenu{gap:5px}
+ .homeMenu .btn{min-height:38px;padding-block:6px;font-size:16px}
+}
+@media(max-width:850px) and (orientation:portrait){
+ #scene.home.launch{background-size:auto min(59svh,111vw);background-position:86% top;background-color:#09162a}
+ #scene.home.launch:after{background:linear-gradient(transparent 27%,#0a142bef 49%,#0a142b 63%,#21172e)}
+ .launch+#app .homebox{width:100%;margin:36svh auto auto;gap:2.2svh}
+ .wordmark{display:block;font-size:min(10.2vw,5.05svh);margin:.25em 0}
+ .wordmark span{display:inline-block}
+ .wordmark span:first-child{display:block}
+ .brandOver{font-size:11px;letter-spacing:.15em}
+ .brand20 .tag{font-size:13px}
+ .homeMenu{width:min(83vw,390px);gap:7px}
+ .homeMenu .btn{min-height:44px;font-size:17px;padding-block:8px}
+ .launch+#app .colophon{position:static;align-self:center;font-size:11px;margin:1.7svh 0 0}
+ .launch+#app .titletools{top:max(9px,env(safe-area-inset-top));gap:4px}
+ .launch+#app .titletools .chip{font-size:12px;padding:6px 12px;min-height:34px}
+ .homeMenu:has([data-act=another]){grid-template-columns:1fr 1fr;width:min(94vw,410px)}
+ .homeMenu:has([data-act=another])>*{grid-column:1/-1}
+ .homeMenu:has([data-act=another]) .btn:is([data-act=new],[data-act=load]){grid-column:auto;font-size:14px;padding-inline:13px}
+}
+@media(max-width:850px) and (orientation:portrait) and (max-height:736px){
+ .launch+#app .homebox{margin-top:33svh;gap:9px}
+ .homeMenu{gap:4px}
+ .homeMenu .btn{min-height:39px;font-size:15px;padding:6px 13px}
+ .brandOver{font-size:9px}
+ .launch+#app .colophon{font-size:10px;padding:3px;margin-top:6px}
+ .homeMenu .currentCase{font-size:12px}
+ .launch+#app .homebox:has([data-act=another]) .tag{display:none}
+}
+@media(orientation:landscape) and (max-height:535px){
+ #app:has(.brand20){padding-block:6px}
+ .launch+#app .homebox{width:45%;margin:auto 0;gap:7px}
+ .wordmark{font-size:min(5.3vw,8svh);margin:5px 0}
+ .wordmark span{display:inline-block}
+ .wordmark span:first-child{display:block}
+ .brandOver,.brand20 .tag{font-size:10px}
+ .homeMenu{gap:4px;width:min(100%,273px)}
+ .homeMenu .btn,.homeMenu .chip{min-height:34px;font-size:14px;padding:5px 13px}
+ .sideEntry small,.sideLine{font-size:11px}
+ .launch+#app .colophon{position:absolute;font-size:10px;margin:0;bottom:6px}
+ .launch+#app .titletools{top:6px;gap:4px}
+ .launch+#app .titletools .chip{min-height:31px;font-size:12px;padding:5px 12px}
+}
+/* 事件ファイル */
+#scene.studio20:after{background:radial-gradient(ellipse at 85% 35%,#66325480,transparent 64%),linear-gradient(124deg,#0d1934,#1b132a)}
+#scene.studio20.tutor20:after{background:radial-gradient(ellipse at 20% 40%,#23675b8a,transparent 62%),linear-gradient(140deg,#091d26,#0b1725 60%,#271631)}
+.studio20+#app{gap:12px;padding-block:14px}
+.fileRoom,.fileCover,.desk20,.teacherMenu,.tutorBoard,.teacherProof{width:min(100%,1110px);margin:auto}
+.fileRoom{max-width:min(1100px,132svh)}
+.fileIntro{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e0b4818c;padding:0 0 9px;margin-bottom:13px}
+.fileIntro h2{font-size:clamp(22px,2vw,30px);color:#ffe2ad;letter-spacing:.11em}
+.fileIntro span{font-size:14px}
+.fileRoom>p{text-align:center;margin-top:13px;color:#ebd6c2;font-size:14px}
+.fileGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,1.35vw,18px)}
+.fileCard{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1.86;border:1px solid #c6a068;box-shadow:0 5px 15px #0f081e99}
+.fileArt{display:block;background:url(assets/caseObjects.webp) no-repeat;background-size:300% 300%;aspect-ratio:1.5;width:100%}
+.fileCard .fileArt{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:-2}
+.fileCard:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 38%,#0d0a1cf7);box-shadow:inset 0 0 0 4px #180d284d,inset 0 0 0 5px #ffdeb83d}
+.fileCard b{font:700 clamp(17px,1.73vw,25px) var(--serif);position:absolute;bottom:8%;left:0;width:100%;text-shadow:0 2px 5px #170d17;letter-spacing:.065em;color:#fff4df}
+.caseNo,.fileCard small{position:absolute;top:7px;padding:4px 12px;background:#120f27e6;color:#ffe4ae;border-bottom:1px solid #ebb875}
+.caseNo{left:7px;font:italic 700 17px Georgia}
+.fileCard small{right:7px;font-size:12px;color:#f8f0db}
+.fileCover,.teacherMenu,.tutorBoard,.teacherProof,.desk20{display:grid;grid-template-columns:1.14fr 1fr;align-items:center;gap:clamp(16px,3vw,38px)}
+.fileCover{border:1px solid #d9b076;outline:1px solid #e9be849e;outline-offset:-7px;gap:0;box-shadow:0 18px 42px #10071f80;background:#1a172c}
+.fileCopy{padding:24px;text-align:center}
+.fileCopy small,.teacherBio small,.teacherSide small{letter-spacing:.14em;color:#ffda94}
+.fileCopy h1,.teacherBio h1,.teacherSide h2{font-size:clamp(28px,3.1vw,44px);color:#fff0d8;letter-spacing:.05em;margin:10px 0}
+.fileCopy p,.teacherBio p{font:600 clamp(16px,1.4vw,20px)/1.7 var(--serif)}
+.fileCopy .actions{margin:26px 0 12px}
+.fileFoot{font-size:13px;color:#e3c8bd}
+.desk20{grid-template-columns:1fr 1.15fr}
+.desk20 .list{margin:14px 0}
+.desk20 .paper h2,.reconstruct h2,.teacherProof h2{font-size:clamp(20px,1.94vw,27px);line-height:1.4}
+.deskArt{background:#211634;border:1px solid #edbb7a;text-align:center}
+.deskArt p{padding:12px;font:700 21px var(--serif);letter-spacing:.06em}
+.desk20 .caseFile{gap:11px;padding:12px}
+.desk20 .caseFile b{font-size:17px}
+.rebuild20{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;background:#281931;border:3px double #d5a56a;color:#fbe8be;padding:18px 10px;margin:16px auto}
+.rebuild20 b{padding:6px 12px;font-size:17px;white-space:nowrap}
+#pop .sceneCrop{margin-bottom:15px}
+/* 顧問の挑戦状 */
+.tutorArt{background-image:url(assets/mentor.webp)}
+.teacherBio,.teacherSide{border:1px solid #b79b68;background:linear-gradient(140deg,#103638,#09242cea);box-shadow:0 8px 30px #05151c69}
+.teacherBio>div+div,.teacherSide>div+div{padding:clamp(15px,2vw,30px)}
+.teacherBio .trophy{border-top:1px solid #f6cb8578;padding:15px 0 6px;margin-top:18px;color:#ffdb8c;font:700 17px var(--sans)}
+.teacherBio p:last-child{font-size:15px}
+.teacherBio .btn{margin-top:10px}
+.roundList{display:grid;gap:clamp(6px,1vh,13px)}
+.roundLink{display:flex;align-items:center;gap:18px;text-align:left;padding:clamp(8px,1.35svh,16px) 20px;color:#f8f2df;background:linear-gradient(110deg,#18404a,#101e2d);border:1px solid #c6ad74;border-left:4px solid #e5b76f}
+.roundLink b{font:700 clamp(16px,1.5vw,22px) var(--serif)}
+.roundLink small{color:#f6cd8b;font:italic 18px Georgia}
+.roundLink span{margin-left:auto;color:#ffe2ac;font-size:13px}
+.tutorBoard{grid-template-columns: .95fr 1.23fr}
+.teacherSide h2{font-size:clamp(23px,2vw,32px)}
+.teacherSide p{font-size:clamp(16px,1.46vw,20px);line-height:1.68}
+.studyBoard{text-align:center;background:linear-gradient(130deg,#123b38,#092825);border:1px solid #cbaf78;outline:1px solid #d6bc7975;outline-offset:-6px;padding:clamp(19px,2vw,40px);box-shadow:0 12px 33px #050d1a8c}
+.mtTools,.mtOptions,.pebbles,.scales20,.bridge20,.sequence20{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.mtTools{margin-top:21px}
+.mtOptions{margin:15px auto}
+.mtKind1{display:grid}
+.mtKind3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mtTile{display:flex;align-items:center;justify-content:center;gap:6px;position:relative;min-width:57px;min-height:60px;color:#2d2232;border:2px solid #c6a068;padding:11px 17px;font:700 clamp(16px,1.5vw,22px) var(--serif);box-shadow:inset 0 0 0 3px #ffecc3,0 4px 0 #93754c;background:linear-gradient(133deg,#fffbe9,#f4d7a1);border-radius:4px}
+.mtTile.picked{background:#123b49;color:#fff0b8;box-shadow:inset 0 0 0 2px #236263,0 4px 0 #c2a470}
+.mtTile small{font:700 13px var(--sans);color:#f2de97}
+.mtKind3 .mtTile,.mtKind5 .mtTile{font:700 23px Georgia}
+.mtKind6,.mtKind8,.mtKind4,.mtKind9{display:grid;grid-template-columns:1fr 1fr}
+.scales20,.bridge20,.sequence20{font:600 clamp(16px,1.4vw,21px) var(--sans);color:#ffdf9a}
+.scales20 span,.sequence20 b{padding:7px 15px;border-bottom:2px solid #dbb575}
+.dial{display:block;margin:4px auto;width:150px;max-height:20svh}
+.pebbles{margin:0 auto 16px;max-width:286px}
+.pebbles i{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 25%,white,#f6c26a 16%,#9c4521 78%);box-shadow:0 3px 1px #0004}
+.codeRows,.sealRows{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:12px 0}
+.codeRows span,.sealRows span{padding:7px;color:#fff5df;background:#112a2d;border:1px solid #dcbd8077;text-align:left;font-size:14px}
+.codeRows b,.sealRows b{color:#ffdc91;margin-right:12px;font:700 18px var(--serif)}
+.studyBoard p{color:#e6f3f1;font-size:15px}
+.moveLog{padding:9px 0;border-block:1px solid #accfc585;color:#ffebbd;font-size:14px;margin-top:13px;line-height:1.8}
+.teacherProof .list{margin-top:13px}
+.teacherProof .paper{padding:22px}
+.teacherProof .shout,.tutor20 .shout{bottom:6%}
+
+@media(max-width:900px){
+ .mtTile{min-height:49px;padding:9px 12px}
+ .fileCopy{padding:20px 14px}
+ .fileCopy h1{font-size:27px}
+ .fileCopy .actions{margin:14px auto}
+ .fileCopy .btn{font-size:16px;padding-inline:18px}
+ .desk20 .caseFile{gap:6px;padding:9px}
+ .desk20 .paper{padding:20px 14px}
+ .desk20 .caseFile b{font-size:15px}
+ .desk20 .caseFile small{font-size:12px}
+ .roundLink{padding:10px 11px;gap:10px}
+ .mtOptions{gap:8px}
+ .codeRows b,.sealRows b{margin-right:7px;font-size:16px}
+ .codeRows span,.sealRows span{font-size:13px}
+}
+@media(max-width:780px) and (orientation:portrait){
+ .fileCover,.desk20,.teacherMenu,.teacherProof,.tutorBoard{display:flex;flex-direction:column;align-items:stretch;width:min(100%,572px)}
+ .fileRoom{max-width:570px}
+ .fileIntro{margin-bottom:10px}
+ .fileIntro h2{font-size:18px;letter-spacing:0}
+ .fileIntro span{font-size:12px}
+ .fileGrid{gap:8px;grid-template-columns:1fr 1fr}
+ .fileCard{aspect-ratio:1.57}
+ .fileCard b{font-size:clamp(14px,4vw,19px);letter-spacing:0}
+ .fileCard small,.caseNo{font-size:11px;padding:2px 6px;top:4px}
+ .caseNo{left:4px}
+ .fileCard small{right:4px}
+ .fileCard:last-child{grid-column:1/-1;aspect-ratio:3.2}
+ .fileCard:last-child .fileArt{top:26%}
+ .fileRoom>p{font-size:12px}
+ .deskArt{overflow:hidden}
+ .deskArt .fileArt{margin:-9% auto}
+ .deskArt p{font-size:17px;background:#241328c9;position:relative;padding:7px}
+ .desk20 .paper h2{font-size:18px}
+ .teacherMenu,.teacherProof,.tutorBoard,.desk20{gap:12px}
+ .teacherBio,.teacherSide{display:flex;flex-direction:column;overflow:hidden}
+ .teacherBio>div+div,.teacherSide>div+div{padding:11px 15px 15px}
+ .teacherBio h1,.teacherSide h2{font-size:22px;margin:4px auto}
+ .teacherSide p,.teacherBio p,.teacherBio p:last-child{font-size:15px}
+ .teacherBio .trophy{margin-top:8px;padding:6px 0 0;font-size:14px}
+ .teacherBio .tutorArt{margin:-3% 0 -4%}
+ .teacherSide .tutorArt{margin:-8% 0 -10%}
+ .teacherBio>div+div,.teacherSide>div+div{position:relative;background:linear-gradient(110deg,#183d3b,#0e2228)}
+ .roundList{gap:6px}
+ .roundLink{padding:9px 15px;min-height:44px}
+ .mtTools{margin-top:12px}
+ .stage20 .paper{padding:20px}
+ .studyBoard{padding:15px}
+ .mtOptions{margin:12px auto}
+ .mtKind5 .mtTile{min-width:42px}
+ .codeRows span,.sealRows span{font-size:12px;padding:6px}
+ .bridge20,.scales20{font-size:14px}
+ .teacherProof .item{padding:10px 11px}
+ .teacherProof .paper h2{font-size:17px}
+ .mtTile{font-size:15px}
+ .rebuild20{padding:12px 4px}
+ .rebuild20 b{font-size:15px}
+ .letterHead .label{font-size:14px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .studio20+#app{padding-block:6px;gap:5px}
+ .teacherSide>div+div,.teacherBio>div+div{padding:8px 14px}
+ .teacherSide h2,.teacherBio h1,.teacherProof h2,.desk20 .paper h2,.reconstruct h2{font-size:18px;margin:2px auto}
+ .teacherSide p,.teacherBio p,.teacherBio p:last-child,.teacherBio .trophy{font-size:13px;line-height:1.4}
+ .teacherSide small,.teacherBio small{font-size:12px}
+ .teacherSide .tutorArt{margin-top:-6%}
+ .teacherSide{overflow:hidden}
+ .studyBoard,.teacherProof .paper,.desk20 .paper,.reconstruct{padding:14px}
+ .mtTile{padding:7px 10px;min-height:39px;font-size:14px}
+ .mtTools,.mtOptions,.studyBoard .actions,.teacherProof .actions,.desk20 .actions{margin-block:7px 1px}
+ .moveLog,.studyBoard p{font-size:12px;line-height:1.3}
+ .studio20+#app .btn{min-height:36px;padding-block:6px;font-size:15px}
+ .mtOptions{gap:6px}
+ .teacherProof .item,.reconstruct .item{font-size:13px;padding:7px}
+ .codeRows,.sealRows{margin:5px 0}
+ .codeRows span,.sealRows span{font-size:12px;padding:3px 6px}
+ .teacherMenu,.tutorBoard,.teacherProof,.desk20{gap:14px}
+ .teacherMenu{grid-template-columns:1fr 1.3fr}
+ .roundLink{padding:6px 9px}
+ .roundList{gap:3px}
+ .roundLink b,.roundLink small{font-size:14px}
+ .roundLink span{font-size:12px}
+ .teacherBio .trophy{margin:5px 0;padding:5px 0 0}
+ .desk20 .caseFile{padding-block:5px}
+ .desk20 .list{gap:5px;margin:5px 0}
+ .desk20 .caseFile small{font-size:11px}
+ .fileRoom{max-width:100%}
+ .fileIntro h2{font-size:19px}
+ .fileCard b{font-size:16px}
+ .fileCopy .actions{margin:10px 0}
+ .fileCopy h1{font-size:23px}
+ .fileCopy p{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ .studio20+#app *,.launch+#app *{transition:none!important;animation:none!important}
+}

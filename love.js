@@ -148,16 +148,7 @@ const Love=(()=>{
   if(['search','question'].includes(state.phase))return 'mystery';
   return 'love';
  }
- function cover(){
-  view='love';state=null;pop.close();
-  const saved=load();
-  draw(null,header('特別編')+`<section class="loveCover">
-   ${art(1)}<div class="loveCopy"><small>生徒会　非公開審議</small><h1>恋文裁判</h1><h2>きみに届く前に</h2>
-   <p>「好きだ」への返事が消えた。<br>手紙を開けずに、二人のすれ違いを解こう。</p>
-   <div class="actions">${saved?gold('loveResume',saved.phase==='done'?'事件記録を開く':'つづきから','book'):''}${bt('lovePick',saved?'最初から':'開廷する','heart',saved?'btn':'btn gold')}</div>
-   <p class="letterNote">本編とは別に自動保存　◆　結末 ${saved?.ends.length||0} / 2</p></div>
-  </section>`,'dusk loveStage');
- }
+ function cover(){Chamber.open(2)}
  function update(changes={}){
   pop.close();Object.assign(state,changes);save();renderLove();
  }
@@ -172,7 +163,7 @@ const Love=(()=>{
   const list=state.seen.slice().sort((a,b)=>a-b).map(i=>`<div class="item"><span><b>${records[i][0]}</b>${records[i][1]}</span></div>`).join('');
   const findings=['大時計が指す４時３分は、実際には午後３時５５分。','金の星の下に「１」が隠れた可能性がある。','青い封筒は保留箱で発見。宛先は１７番。'];
   const n=state.round+Number(['scene','decision','ending','done','extra'].includes(state.phase));
-  modal('恋文裁判の記録',`<p class="note">議長 ユズ　／　手紙の中身は審議の対象外です。</p>
+  modal('青い封筒の行方の記録',`<p class="note">議長 ユズ　／　手紙の中身は審議の対象外です。</p>
    ${n?`<div class="evidenceClaim">${findings.slice(0,n).join('<br>')}</div>`:''}<div class="list">${list||'これから調べた証拠をここに記録します。'}</div>
    <div class="actions">${gold('close','閉じる')}</div>`);
  }
@@ -183,7 +174,7 @@ const Love=(()=>{
   const final=page===lines.length-1;
   const next=phase==='ending'||phase==='extra'?'事件記録へ':phase==='scene'&&round===2?'二人に答える':'証拠を調べる';
   const bubble=words==='「ミオ」「レオ」'?'二人同時に！':words.includes('「１」が出て')?'宛先、判明！':'';
-  draw(null,header(phase==='extra'?'二人の追伸':'恋文裁判')+`<section class="letterNovel">
+  draw(null,header(phase==='extra'?'二人の追伸':'青い封筒の行方')+`<section class="letterNovel">
    <div class="sceneCrop">${art(n)}${bubble?`<strong class="shout">${bubble}</strong>`:''}</div>
    <button data-act="loveNext" class="letterLine"><span><b>${name}</b>${words}</span><small>▼</small></button>
    <div class="spread">${bt('loveBack','戻る','','chip',page===0)}<span>${page+1} / ${lines.length}</span>${gold('loveNext',final?next:'次へ','play')}</div>
@@ -196,7 +187,7 @@ const Love=(()=>{
    const seen=state.seen.includes(start+i);
    return bt('loveExamine:'+(start+i),`<span>${seen?'✓':'0'+(i+1)}</span><b>${name}</b><small>${seen?'確認済み':'調べる'}</small>`,'','caseFile'+(seen?' read':''));
   }).join('');
-  draw(still('hall0',0),header('審議の準備')+`<section class="paper panel evidenceStack"><div class="over">恋文裁判　／　第${state.round+1}審</div>
+  draw(still('hall0',0),header('審議の準備')+`<section class="paper panel evidenceStack"><div class="over">青い封筒の行方　／　第${state.round+1}審</div>
   <h2>${titles[state.round]}</h2>
   <p class="leadline">${['本当に締切を過ぎていた？　ミオが手紙を渡した時刻を確かめよう。','ミオが書いた番号と、当番に見えた番号は同じだろうか。','青い封筒はどこへ消えた？　仕分けと受け取りの記録を比べよう。'][state.round]}</p>
   <div class="list">${newDocs}</div>
@@ -215,12 +206,12 @@ const Love=(()=>{
  }
  function verdict(){
   const done=state.phase==='done';
-  draw(null,header(done?'恋文裁判　事件記録':'二人への提案')+`<section class="letterNovel finishLetter">
+  draw(null,header(done?'青い封筒の行方　事件記録':'二人への提案')+`<section class="letterNovel finishLetter">
    <div class="sceneCrop">${art(done?2+state.end:1)}</div>
-   <div class="paper"><div class="over">${done?'結末　'+state.ends.length+' / 2':'判決　／　受付は有効'}</div>
+   <div class="paper"><div class="over">${done?'結末　'+state.ends.length+' / 2　◆　'+Chamber.theme(2):'判決　／　受付は有効'}</div>
    <h2>${done?ends[state.end]:'どんな伝え方を提案する？'}</h2>
    <p>${done?'午後３時５５分に受け付けた１７番の返事は、星に一桁隠され、７番宛てとして保留されていた。':'恋の答えを決めるのは二人。クラブにできる、最後のお手伝いは……。'}</p></div>
-   <div class="actions">${done?(state.postscript?bt('loveExtra','二人の追伸','heart'):'')+bt('loveReplay','別の結末を選ぶ','heart')+gold('loveExit',g?'部室へ':'タイトルへ','home'):bt('loveEnd:0','星を見たい相手を聞く','heart')+bt('loveEnd:1','二人きりの時間を作る','heart')}</div></section>`,'dusk loveStage');
+   <div class="actions">${done?(state.postscript?bt('loveExtra','二人の追伸','heart'):'')+bt('loveReplay','別の結末を選ぶ','heart')+gold('loveExit','事件一覧へ','book'):bt('loveEnd:0','星を見たい相手を聞く','heart')+bt('loveEnd:1','二人きりの時間を作る','heart')}</div></section>`,'dusk loveStage');
  }
  function renderLove(){
   if(['intro','scene','ending','extra'].includes(state.phase))lineScene();
@@ -241,10 +232,10 @@ const Love=(()=>{
   update({phase:'search',round:phase==='intro'?0:round+1,page:0});
  }
  function act(a,i){
-  if(a==='loveOpen'){cover();return true}
+  if(a==='loveOpen'){view='love';state=null;pop.close();return true}
   if(!a.startsWith('love')||view!=='love')return false;
   switch(a){
-   case 'loveExit':state=null;pop.close();if(g)render();else title();break;
+   case 'loveExit':state=null;Chamber.shelf();break;
    case 'loveResume':state=load();if(state)renderLove();else cover();break;
    case 'lovePick':modal('弁論する主人公を選ぶ',`<p>${load()?'選ぶと番外編の進行を最初から始めます。発見済みの結末は残ります。':'どちらを選んでも、もう一人が相棒として支えます。'}</p><div class="pick">${[1,0].map(n=>bt('loveStart:'+n,face(n)+`<b>${cast[n]}</b>`,'','chooseCounsel')).join('')}</div>`);break;
    case 'loveStart':state={lead:i,phase:'intro',round:0,page:0,seen:[],hearts:[],cross:null,postscript:!!load()?.postscript,ends:load()?.ends||[]};update();break;

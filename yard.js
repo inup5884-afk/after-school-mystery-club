@@ -14,12 +14,13 @@ const Yard=(()=>{
  const list=s=>`<div class="list">${s}</div>`;
  const stamp=yes=>yes?'✓　':'';
  const season=()=>Campus.seasons[y.season].name;
- const track=()=>y.story?(y.story.step>=6?'friends':({league:'pursuit',council:'trial',suspect:'trial',night:'moonrise',past:'study'})[y.story.key]||'mystery'):y.chase?'pursuit':['sunset','moonrise','study'][y.mode];
- const snapshot=()=>({slot:'yard',chapter:0,round:0,stage:y.cat?'cat'+y.cat.id:y.story?.key||(y.chase?'chase':'yard'+y.mode),label:y.cat?'猫の目探偵団・'+kitten()[0]:y.story?S.episodes[y.story.key][0]:y.chase?'怪盗を追跡':'中庭・'+era[y.mode]});
+ const track=()=>Bell.active()?Bell.track():y.story?(y.story.step>=6?'friends':({league:'pursuit',council:'trial',suspect:'trial',night:'moonrise',past:'study'})[y.story.key]||'mystery'):y.chase?'pursuit':['sunset','moonrise','study'][y.mode];
+ const snapshot=()=>Bell.active()?Bell.snapshot():({slot:'yard',chapter:0,round:0,stage:y.story?.key||(y.chase?'chase':'yard'+y.mode),label:y.story?S.episodes[y.story.key][0]:y.chase?'怪盗を追跡':'中庭・'+era[y.mode]});
  const art=k=>`<div class="yardCG" style="background-image:url(assets/${k<4?'challengers':'legends'}.webp);background-position:${k%2*100}% ${k%4>1?100:0}%"></div>`;
  const photo=k=>`<div class="yardPhoto">${art(k)}</div>`;
  const textNames=i=>S.pairs[i].ids.map(n=>cast[n]).join('と');
  function storeState(){
+  Bell.checkpoint();
   try{localStorage.setItem(key,JSON.stringify(y))}catch{toast('中庭の記録を保存できませんでした')}
  }
  function load(){
@@ -40,15 +41,22 @@ const Yard=(()=>{
   y.news.unshift({title,body,pic});if(y.news.length>50)y.news.pop();
   ClubTracker.update(null,'中庭・'+title);orchestra.cue('join');
  }
- function start(){
+ function start(cats=false){
   fromMain=view==='play';view='yard';y=load();
   if(!y.story&&!y.chase&&fromMain)y.lead=g.lead;
   y.season=fromMain?(g.walk?.season??Campus.seasonFor(g.c)):(y.season??0);
-  seals();paint();
+  Bell.bind(y,{paint,news,names,save:storeState,fromMain});
+  seals();if(cats)Bell.open();else paint();
  }
  function leave(){
   if(!on())return;
   serial++;busy=false;stopClock();storeState();pop.close();$('#alert').className='';if(fromMain)render();else title();
+ }
+ function caption(){
+  const s=load();
+  if(s.cats.length===5)return '全５話 解決';
+  if(s.bell?.last!=null)return '第'+(s.bell.last+1)+'話　'+s.cats.length+'/5';
+  return '特別編 全５話';
  }
  function header(){
   const label=y.cat?'猫の目探偵団':y.story?S.episodes[y.story.key][0]:y.chase?'怪盗の予告状':`${y.mode?era[y.mode]:season()+'の中庭'}`;
@@ -57,11 +65,11 @@ const Yard=(()=>{
  }
  function paint(){
   pop.close();serial++;busy=false;stopClock();storeState();
-  if(y.story)story();else map();
+  if(Bell.active()&&!Bell.field())Bell.screen();else if(y.story)story();else map();
   startClock();
  }
  function goal(){
-  if(y.cat)return leg()?.[2]||'集めた手がかりから推理しよう';
+  if(y.cat)return Bell.goal();
   if(y.chase)return y.chase.guards.length<2?`仲間を配置　${y.chase.guards.length}/2　予告を確認`:'赤いポストで怪盗の正体を指摘しよう';
   if(y.mode===1)return y.ghosts.length===7?'藤棚の門に八つ目の窓が開いた':`光を当てて七不思議を調べよう　${y.ghosts.length}/7`;
   if(y.mode===2)return 'トキの足どり　／　'+(['掲示板の募集を読む','ベンチの下を調べる','古井戸で待ち合わせ'][y.past]||'日時計から今へ戻ろう');
@@ -79,7 +87,7 @@ const Yard=(()=>{
   return `<i role="img" aria-label="${who}" class="ygSprite" style="background-image:url(assets/${['solWalk','serenaWalk','tokiWalk','kitWalk'][n]}.webp);background-position-x:${[2,1,0,3][dir]*100/3}%"></i>`;
  }
  function marked(i){
-  if(y.cat)return kitten()[2].slice(0,y.cat.n).some(r=>r[0]===i);
+  if(y.cat)return Bell.marked(i);
   if(y.chase)return y.chase.guards.includes(i);
   if(y.mode===2)return S.past.slice(0,y.past).some(a=>a[0]===i);
   if(y.mode===1)return y.ghosts.includes(i);
@@ -95,7 +103,7 @@ const Yard=(()=>{
  function map(){
   const spots=where.map((p,i)=>{
    const quiet=y.mode===2&&i!==7&&S.past[y.past]?.[0]!==i;
-   return `<button data-act="ygGo:${i}" style="${at(p)}" class="ygSpot${y.node===i?' current':''}${quiet?' quiet':''}${marked(i)?' solved':''}" aria-label="${names[i]}　${label(i)}"><span>${marked(i)?'✓ ':''}${label(i)}</span></button>`;
+   return `<button data-act="ygGo:${i}" style="${at(p)}" class="ygSpot${y.cat?Bell.spot(i):''}${y.node===i?' current':''}${quiet?' quiet':''}${marked(i)?' solved':''}" aria-label="${names[i]}　${label(i)}"><span>${marked(i)?'✓ ':''}${label(i)}</span></button>`;
   }).join('');
   const light=y.mode===1?Array.from({length:14},(_,i)=>`<i style="${at([15+i*41%74,32+i*17%55])};animation-delay:-${i*.33}s"></i>`).join(''):'';
   const trail=!y.cat&&y.step<S.paws.length&&!y.mode&&!y.chase?`<button class="ygTrack" aria-label="光る足跡 ${y.step+1}" style="${at(S.route[S.paws[y.step]])}" data-act="ygFoot">${icon('paw')}</button>`:'';
@@ -109,7 +117,7 @@ const Yard=(()=>{
     ${!y.cat&&!y.mode&&!y.chase&&y.node!==3?`<button class="ygDuo" aria-label="ベンチで話を聞く" data-act="ygGo:3">${S.pairs[count()%4].ids.map(face).join('')}</button>`:''}
    </div>
    <div class="ygFoot"><button data-act="${y.cat?'ygKitClue':y.chase?'ygOrder':'ygGuide'}">${icon(y.chase?'lens':'book')}<span>${goal()}</span></button>
-   ${y.cat?chip('ygHuman','人に戻る'):y.mode?chip('ygDay','昼に戻る'):y.chase?chip('ygOrder','予告状'):chip('ygCats','猫モード','paw')}
+   ${y.cat?(y.bell.files[y.cat.id].found.length===4?chip('blReturn','事件に戻る'):chip('ygKitClue','肉球メモ')):y.mode?chip('ygDay','昼に戻る'):y.chase?chip('ygOrder','予告状'):chip('ygCats','猫モード','paw')}
    ${gold('ygCheck',y.node<8?'調べる':'見回す','lens')}</div></section>`,'grounds ygbg');
   const field=$('.ygField');
   field.addEventListener('click',e=>{
@@ -271,108 +279,7 @@ const Yard=(()=>{
   paint();if(y.melody===4)paper();else{song();toast('次の旋律を発見！')}
  }
  const kitArt=i=>`<div class="kitArt" style="background-position:${i%2*100}% ${Math.floor(i/2)*50}%"></div>`;
- const senses=['くんくん嗅ぐ','耳を澄ます','すき間に潜る'];
- const kittens=[
-  ['風のしっぽ','セレナのリボンがない。ぼくの寝床に紫の花びらが一枚。鼻なら、あの子の石けんの匂いを覚えてる。',[
-   [3,0,'木陰の長い椅子に、あの子の匂い。','石けんと、藤の甘い匂い。布の切れ端は東へ、門のほうへ続いてる。'],
-   [2,1,'門の上で、ぱたぱた。羽音かな？','枝じゃない。井戸の滑車が回るたびに、何かがはためいてる。'],
-   [6,2,'古井戸の桶の下。前足が届きそう。','結び目はそのまま。桶の取っ手に引っかかっている。ベンチからここまで、花びらも同じ道を来た。']
-  ],'リボンを連れてきたのは？',['鳥がほどいた','花びらを運んだ風','井戸の水'],1,'前足で、ちょい。セレナが笑った。「あげるよ、探偵さん」。ぼくの青い首輪に、小さな紫の蝶がついた。'],
-  ['水の中の鈴','歩いていないのに、ぼくの鈴が鳴る。セレナが首輪を押さえても、もう一度、ちりん。',[
-   [4,1,'真ん中の水の近く、ぼくと同じ音がする。','水の下から、三つずつ音がする。本館の扉が開くと、ぴたりと止まった。'],
-   [1,2,'本館の扉の下からひんやりした風。','足元の細い管が震えてる。端には花の絵。反対側は、藤棚のほうへ伸びている。'],
-   [2,1,'藤棚の葉の間から、音の続きを探す。','門の風鈴が三回。管にひげを当てると、ぴったり三回震えた。']
-  ],'噴水の声はどこから？',['管を通った風鈴の音','ぼくの首輪の鈴','水を飲む魚'],0,'ソルが管に向かって「にゃあ」。噴水の向こうでセレナが吹き出した。……ぼくの鳴きまね、もう少し練習してほしい。'],
-  ['ひげ一本のすき間','部室の古い小箱が開かない。先生の小さな鍵が、さっきまでこの中庭にあったらしい。',[
-   [0,0,'紙だらけの板に、トキ先生の手袋。','手袋に古い金属とバラの匂い。植え込みの中、影で時を知らせる石の方が濃い。'],
-   [7,1,'日時計の下で、転がる音に耳を向ける。','カラン、ころころ。坂道を下った小石は、いつも木陰の長い椅子の下で止まる。'],
-   [3,2,'人には暗くて見えない木の椅子の下。','肉球で葉っぱをかくと鍵が二つ。銀は無臭。真鍮の方に手袋と同じバラの香り。']
-  ],'先生に渡すのは？',['銀の鍵','葉っぱ','真鍮の鍵'],2,'小箱が開く。中には子猫用の名札。「まだ名前、決めてなかったよね」。ぼく、呼ばれるときは、ずっと「おいで」だと思ってた。'],
-  ['夜を縫う青い星','日が落ちた。青い光が一つ、二つ。追いかけても、ぼくの前足と同じだけ逃げていく。',[
-   [2,1,'夜の門。きらりと光るたびに聞こえるのは？','足音はない。ちゃぷん。真ん中の水が跳ねたときだけ光った。'],
-   [4,0,'噴水の縁をひとまわり。鼻先を近づける。','鼻先がぬれた。真下には青いガラス。青い光は、丸い石の時計のほうに弾けた。'],
-   [7,2,'石の台の陰に、体を丸めて入ってみる。','ぼくの体が水面を隠すと星は消えた。しっぽを上げると、一つ戻ってきた。']
-  ],'青い星の正体は？',['迷子のホタル','水面ではね返った光','誰かの足音'],1,'ソルがぼくを抱き上げた。「見つけた。光の先、ポストの下に赤いひもがあるよ」。帰り道、二人の肩の上で眠くなった。'],
-  ['宛名は肉球','ポストの下の赤いひも。引っ張ると、肉球の印の小さな手紙が出てきた。字は読めない。でも、知ってる匂いだ。',[
-   [5,2,'赤い箱の足元。ひもが絡んだすき間へ。','封筒の外は先生の手袋の香り。でも、内側には石けんと、ソルが使う鉛筆の匂い。'],
-   [3,0,'二人がいつも並ぶ木陰で、匂いの続きを探そう。','同じ匂いの包み。中には、ぼくの首輪と同じ青い布。それから、小さな鈴の形に切り抜いた紙。'],
-   [1,1,'校舎の扉の向こうに、二人がいる。','「呼んでも来ないね」「まだ自分の名前、知らないからね」「……ベル、おいで！」　ぼくの首の鈴が鳴った。']
-  ],'手紙を待っていたのは？',['ぼく','トキ先生','ポストの配達係'],0,'「ベルへ。ミステリークラブの、小さな仲間になってください」。返事は青いインクで、ぺたり。手紙の肉球と、ぼくの足がぴったり重なった。']
- ];
- const kitten=()=>kittens[y.cat.id];
- const leg=()=>kitten()[2][y.cat.n];
-function catMenu(){
-  modal('猫の目探偵団',`<section class="kitBooks"><p>青い首輪の子猫になって、ソルとセレナに手がかりを届けよう。好きな話から遊べます。</p>`+
-   kittens.map((r,i)=>bt('ygKit:'+i,kitArt(i)+`<b><small>第${i+1}話</small>${r[0]}</b><strong>${y.parts[i]?'再開':y.cats.includes(i)?'読了':'遊ぶ'} ›</strong>`,'','kitRow')).join('')+
-   `</section>`+options((y.cat?chip('ygHuman','人に戻る'):'')+(y.cats.length===5?gold('ygKitPhoto','記念写真','paw'):'')+chip('close',y.cat?'捜査に戻る':'中庭へ')));
- }
- function catStart(id){
-  y.cat={id,n:y.parts[id]||0};orchestra.cue('chirp');y.mode=id===3?1:0;
-  paint();catClue();
- }
- function catClue(){
-  const [title,intro,steps,q,res]=kitten(),n=y.cat.n;
-  if(n===meetAt[y.cat.id]&&y.hello[y.cat.id]==null)return hello();
-  modal(title,kitArt(y.cat.id)+detail(n?steps[n-1][3]:intro)+
-    (n===3?detail(q)+list(res.map((r,i)=>action('Pounce:'+i,r)).join('')):
-     `<p class="ygClue">肉球メモ　${n}/3　◆　${leg()[2]}</p>${n===0?'<p class="dim">二人に近づくと、甘えたり助けを呼んだりできます。</p>':''}`+options(gold('close','歩き出す','paw')))+
-    (n?`<details><summary>集めた手がかり</summary>${steps.slice(0,n).map(r=>detail(r[3])).join('')}</details>`:''));
- }
- function sniff(){
-  if(y.cat.n===3||y.cat.n===meetAt[y.cat.id]&&y.hello[y.cat.id]==null)return catClue();
-  modal(names[y.node]+'　／　子猫の目線',detail(leg()[2])+list(senses.map((t,i)=>action('Sense:'+i,t)).join(''))+options(chip('ygKitClue','肉球メモ')));
- }
- function sense(i){
-  const [p,s]=leg();
-  if(p!==y.node||s!==i){
-   const lines=['クローバーの匂い。おなかがちょっとすいた。','遠くでチャイム。耳だけが勝手にぴくり。','ひげに葉っぱがついた。ここはぼくの秘密基地にしよう。'];
-   modal('にゃっ？',detail(lines[i])+detail(p===y.node?'ここに何かある。他の方法を試そう。':'ここからだと遠い。'+leg()[2])+options(gold(p===y.node?'ygCheck':'close',p===y.node?'別の方法を試す':'探しに行く')));return;
-  }
-  orchestra.cue('clue');y.parts[y.cat.id]=++y.cat.n;storeState();catClue();
- }
- const epilogues=[
-   ['ソルが、ぼくの足を真似してセレナの靴をぽん。「ありがと、ってさ」','セレナは花びらを一枚、しおりにした。「初めてのお手紙だね」'],
-   ['ソルは耳を真っ赤にして、ぼくの耳にも鼻をくっつけた。','首輪を握っていたセレナの手が、そっとぼくのあごを撫でた。'],
-   ['ソルの袖に小さな歯形が残った。「ここに名探偵のサインもらった」','セレナが新しい名札をぼくの足元へ。さっきのぼくと同じ、得意そうな顔だった。'],
-   ['ソルが小声で「耳のことは、内緒だよ」。しっぽで返事をした。','セレナの手はもう震えていない。ぼくも、いつの間にか爪を引っ込めていた。'],
-   ['今度はぼくが「にゃ」。ソルが「にゃ」。もう通訳はいらない。','セレナの胸からソルの肩へ、ひとっ跳び。「おかえり」がもう一つ増えた。']
-  ];
- function pounce(i){
-  const r=kitten(),k=y.cat.id;
-  if(i!==r[5]){orchestra.cue('alert');modal('もう一度、ひげをぴんと。',detail(r[2][2][3])+options(gold('ygKitClue','考え直す')));return}
-  const closing=epilogues[k][y.hello[k]??0];
-  if(!y.cats.includes(k))y.cats.push(k);
-  news('猫の目探偵団　'+r[0],r[6]+'　'+closing,8+k);
-  y.parts[k]=0;y.hello[k]=null;y.cat=null;y.mode=0;paint();
-  const next=kittens.findIndex((_,j)=>!y.cats.includes(j));
-  modal('解決！　'+r[0],kitArt(k===4?5:k)+detail(r[6])+detail(closing)+options(chip('ygCats','事件一覧')+(next<0?gold('ygKitPhoto','記念写真'):gold('ygKit:'+next,'次の事件へ'))));
- }
- const meetAt=[1,1,3,2,3];
- const meet=[
-  ['二人が高い枝ばかり見てる。ぼくの鼻の高さまで、どうやって呼ぼう？','ソルの靴をぽんとたたく','セレナの指に花びらをのせる',
-   'ソル「ごはん？　……違う、靴の先を見ろって？」　セレナ「その子と同じ高さで見てみて」','セレナ「お花、くれるの？」　ソル「待って、花に紫の糸が絡んでる」',
-   'やっと目が合った。人間って、しゃがむのにずいぶん時間がかかる。'],
-  ['鈴の音が三つ。二人ともまだ気づかない。ぼくの耳を貸せたらいいのに。','ソルの耳に鼻をくっつける','セレナの手の中でじっとする',
-   'ソル「ひゃっ、冷たっ！　……しっ。水の音の下に、もう一つある」　セレナ「一緒に数えよう」','セレナ「寝たの？　……鈴、握ってるのに鳴ってる！」　ソル「音の方に片耳だけ向いてるよ」',
-   'そうそう。ひげまで動かさず、三つ数えるんだ。'],
-  ['葉っぱの下に、似た鍵が二つ。ひとつはバラの匂い。どうやって二人に知らせよう？','ソルの袖を引いて案内する','セレナの足元までくわえて運ぶ',
-   'ソル「袖が伸びるってば！　……あ。ここ、僕の手なら届くよ」　セレナ「じゃあ私が枝を押さえるね」','セレナ「落とさず持ってきたの？　えらいね」　ソル「僕、三回もここの前を通ったのに」',
-   '二人とも、いっぺんに頭をなでないで。……うそ。もうちょっと。'],
-  ['大きな影が揺れるたび、足が固くなる。気づいた二人が、両側から手を伸ばしてくれた。','ソルの肩へ飛び乗る','セレナの手の上で丸くなる',
-   'ソル「怖かったら、僕の耳につかまっていいよ」　セレナ「ふふ、ソルの耳のほうが震えてる」','セレナ「私も暗いの苦手。一緒だったら行ける？」　ソル「足元は僕が照らすよ」',
-   'さっきまで大きかった夜が、二人の間にすっぽり収まった。'],
-  ['扉の向こうに、聞き慣れない名前。僕を見つけるまで、二人は何度も呼んでくれた。','ソルの真似をして「にゃあ」','セレナの胸に飛び込む',
-   'ソル「今の、僕が鳴いたみたいだった？」　セレナ「逆だよ。ソルのほうがこの子に似てきたの」','セレナ「おかえり、ベル」　ソル「僕のほうにも、おかえりさせてよ」',
-   'おかえり。これも好きな音。さっきの「ベル」と、どっちがぼくの名前だろう。']
- ];
  const friendsPic=k=>`<div class="kitArt kitFriends" style="background-position:${k%2*100}% ${Math.floor(k/2)*50}%"></div>`;
- function hello(choice){
-  const k=y.cat.id,r=meet[k],v=choice!=null;
-  if(v){y.hello[k]=choice;storeState();orchestra.phrase(choice?[523,784,988]:[587,740,880])}
-  modal(v?'ぼくの目の高さで':'どうやって伝えよう？',friendsPic(k)+
-   (v?detail(r[3+choice])+`<p class="ygClue">（${r[5]}）</p>`+options(gold('ygKitClue','捜査に戻る','paw')):
-   detail(r[0])+list([0,1].map(i=>action('Hello:'+i,face(i)+'<span>'+r[1+i]+'</span>')).join(''))));
- }
  function enigma(idx){
   const row=y.mode===1?S.ghosts[idx]:S.past[y.past].slice(1);
   const [title,line,hint,opts]=row;
@@ -395,34 +302,15 @@ function catMenu(){
    options(have.every(Boolean)?gold('ygCase:6','地下の扉を開く','play'):chip('ygGuide','手帳に戻る'))+
    detail('本編の部室や学園マップから中庭に入ると、噴水から地下探索を始められます。'));
  }
- const petting=[
-  [
-   ['指に鼻を近づける','「あっ、冷たい。僕の手、ちゃんと覚えてた？」','その匂いは、絵を描くときの鉛筆の匂い。ぼくの似顔絵、しっぽがちょっと短かったけど。'],
-   ['ソルのひざに乗る','「今ちょっと……あ、いいよ。ノートならあとで書けるから」','ひざの上の事件簿が閉じた。ぼくが乗れる大きさの、温かい場所がひとつできた。']
-  ],[
-   ['手のひらに頭をすり寄せる','「そこが好きなの？　もう一回？」','耳のうしろ。もうちょっと右。……そう。喉が勝手に返事をしてしまう。'],
-   ['セレナのリボンをちょいと触る','「あ、それはだめ。……一回だけだよ」','一回。もう一回。人間の数え方は、ぼくにちょうどいい。']
-  ]
- ];
  async function visit(i){
   await travel(i===0?11:12,false);
-  if(!on()||!y.cat||pop.open||busy)return;
-  const j=(y.strokes?.[i]||0)%2;
-  modal(cast[i]+'のそばで',friendsPic(i===0?1:0)+detail(i?'「おいで。今日はどんな発見があった？」':'「目の前で座り込むってことは……何かお願い？」')+list(action('Cuddle:'+i,petting[i][j][0])+action('Ask:'+i,'にゃあ、と助けを呼ぶ'))+options(chip('close','そっと離れる')));
- }
- function cuddle(i,ask){
-  const p=petting[i][(y.strokes?.[i]||0)%2];
-  const place=leg()?.[0],sense=leg()?.[1];
-  const line=ask?(leg()?i?`「${names[place]}で、${['鼻をぴくぴくさせてみて','何が聞こえるか確かめよう','低いすき間を探そうね'][sense]}」`:`「${names[place]}が気になるのかな。僕も一緒に行くよ」`:'「もう三つ集まったね。肉球メモを開いてみよう」'):p[1];
-  if(!ask){y.strokes??=[0,0];y.strokes[i]++;storeState()}
-  orchestra.cue(ask?'chirp':'purr');
-  modal(cast[i],friendsPic(5)+detail(line)+`<p class="ygClue">（${ask?'言葉が通じた！　……ぼく、もう一度鳴いてみようかな。':p[2]}）</p>`+options(ask&&place!=null?gold('ygGo:'+place,'一緒に行く','paw'):gold('close','捜査に戻る','paw')));
+  if(on()&&Bell.field()&&!pop.open&&!busy)Bell.visit(i);
  }
  function check(){
   const i=y.node;
   if(!y.mode&&!y.cat&&!y.chase&&S.paws[y.step]===i)return travel(i,false,true);
-  if(i>=8)return y.cat?catClue():guide();
-  if(y.cat)return sniff();
+  if(i>=8)return y.cat?Bell.act('ygKitClue'):guide();
+  if(y.cat)return Bell.inspect(i);
   if(y.chase){
    const c=y.chase;
    if(i===5||c.guards.length===2)return order();
@@ -455,15 +343,15 @@ function catMenu(){
  }
  function act(a,i){
   if(a==='garden'||a==='kittens'){
-   start();
-   if(a==='kittens'){if(y.story){(y.paused??={})[y.story.key]=y.story;y.story=null}if(y.chase){y.suspended=y.chase;y.chase=null}paint();catMenu()}
+   start(a==='kittens');
    return true;
   }
+  if(on()&&a.startsWith('bl')){if(!busy)Bell.act(a,i);return true}
   if(!on()||!a.startsWith('yg'))return false;
   if(a==='ygExit'){leave();return true}
   if(busy)return true;
   switch(a){
-   case 'ygGuide':y.cat?catMenu():guide();break;
+   case 'ygGuide':y.cat?Bell.open():guide();break;
    case 'ygCheck':check();break;
    case 'ygLead':y.lead=1-y.lead;paint();break;
    case 'ygSeason':y.season=(y.season+1)%4;paint();break;
@@ -492,16 +380,8 @@ function catMenu(){
    case 'ygBelow':stopClock();view='play';g.stair=true;Burrow.act('burEnter');break;
    case 'ygHow':modal('噴水の下の階段',detail('本編の部室か学園マップから中庭へ入ると、ここから地下迷路へ降りられます。見つけた宝箱は古井戸の印になります。')+options(chip('close','戻る')));break;
    case 'ygSolve':solve(i);break;
-   case 'ygCats':catMenu();break;
-   case 'ygKit':catStart(i);break;
-   case 'ygKitClue':catClue();break;
-   case 'ygHuman':y.cat=null;y.mode=0;paint();break;
-   case 'ygSense':sense(i);break;
-   case 'ygPounce':pounce(i);break;
-   case 'ygHello':hello(i);break;
+   case 'ygCats':case 'ygKit':case 'ygKitClue':case 'ygHuman':Bell.act(a,i);break;
    case 'ygVisit':visit(i);break;
-   case 'ygCuddle':cuddle(i,false);break;
-   case 'ygAsk':cuddle(i,true);break;
    case 'ygKitPhoto':modal('小さな探偵に、ありがとう',friendsPic(5)+detail('肩から肩へ、ぼくは飛ぶ。二人の間の距離が、こんなに短くなっていたのを、ぼくだけが知ってる。')+options(gold('close','中庭へ')));break;
   }
   return true;
@@ -509,11 +389,11 @@ function catMenu(){
  document.addEventListener('keydown',e=>{
   if(!on()||pop.open||Family.visible()||busy||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
   if(e.key==='Escape'){leave();return}
-  if(y.story)return;
+  if(y.story||Bell.active()&&!Bell.field())return;
   const k=({ArrowUp:0,ArrowLeft:1,ArrowDown:2,ArrowRight:3,KeyW:0,KeyA:1,KeyS:2,KeyD:3})[e.code];
   if(k!=null){e.preventDefault();const n=S.step(y.node,k);if(n!==y.node)travel(n,false,!y.cat&&!y.mode&&!y.chase&&S.paws[y.step]===n)}
   else if(e.code==='KeyX'||(['Enter',' '].includes(e.key)&&!e.target.closest('button'))){e.preventDefault();check()}
  });
  window.addEventListener('pagehide',()=>{if(on())storeState()});
- return {act,start,track,snapshot,kittens};
+ return {act,start,track,snapshot,caption};
 })();

@@ -416,3 +416,14 @@ button.event:hover,.slip:not(.selected):hover,.piece:enabled:hover{border-color:
  @keyframes comeLeft{from{translate:-7% 0;opacity:.6}}
  @keyframes comeRight{from{translate:7% 0;opacity:.6}}
 }
+/* 会話履歴 */
+.readPosition{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.readHistory{display:grid;gap:8px;margin-top:12px}
+.historyLine{background:#fffdf5;border:1px solid #d7b696;color:#3d2136;text-align:left;line-height:1.7;padding:9px 15px}
+.historyLine.current,.historyLine:hover{background:#fff0cf;border-color:#b2714a}
+.historyLine b{display:block;font:700 15px/1.65 var(--serif);color:#89354e}
+@media(max-width:470px){
+ .novel>.spread:has(.readPosition){flex-wrap:wrap;gap:5px;padding-inline:0}
+ .readPosition{font-size:12px;gap:3px}
+ .novel>.spread:has(.readPosition) .chip{padding-inline:9px;letter-spacing:0}
+}

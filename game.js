@@ -51,7 +51,7 @@ function save(){
  if(!g||slot<0)return false;
  try{g.time=Date.now();localStorage.setItem(key(slot),JSON.stringify(g));return true}catch{toast('保存できません。ブラウザの保存設定をご確認ください。');return false}
 }
-const RELEASE='2.1.0';
+const RELEASE='2.2.0';
 function chapterImage(i){
  return `<div class="chapterArt" style="background-image:url(assets/key${Math.floor(i/2)}.jpg);background-position:center ${i%2?'bottom':'top'}"></div>`;
 }
@@ -71,7 +71,7 @@ function title(){
  <div class="homeMenu">${caption?`<div class="currentCase">${caption}</div>`:''}
  ${resume?gold('load','つづきから','book')+bt('new','本編を始める','paw'):gold('new','本編を始める','paw')+bt('load','つづきから','book','btn',true)}
  <div class="sideLine">番 外 編</div>
- ${bt('kittens','<i class="kitIcon"></i>猫の目探偵団 <small>特別編 全５話</small>','','btn sideEntry kitEntry')}
+ ${bt('kittens','<i class="kitIcon"></i>猫の目探偵団 <small>'+Yard.caption()+'</small>','','btn sideEntry kitEntry')}
  ${bt('chamber','放課後審議室 <small>全９話</small>','book','btn sideEntry')}${bt('mentor','顧問の挑戦状 <small>全９話</small>','lens','btn sideEntry teachEntry')}
  ${unlocked?bt('another','アナザーストーリー','heart','chip'):''}</div></div>
  ${bt('version','本編 全10話　◆　Ver. '+RELEASE,'','colophon')}`,'home launch');
@@ -79,7 +79,7 @@ function title(){
 function releaseNotes(){
  modal('バージョン情報',`<div class="over">TEST PLAY　／　Ver. ${RELEASE}</div><h3>放課後ミステリークラブ</h3>
  <p class="leadline">全10話に各3通りの真相。登場人物と過ごした放課後を、事件図鑑に残せます。</p>
- <div class="list"><div class="item"><span><b>Ver. 2.1.0　／　猫の目探偵団と中庭さんぽ</b>青い首輪の子猫で遊ぶ特別編は全５話。中庭では生徒会との公開審議、怪盗の追跡、全国推理大会、仲間の相談、学園新聞、夜の七不思議とトキの記憶が待っています。</span></div><div class="item"><span><b>Ver. 2.0.0　／　二つの番外編</b>放課後審議室は全９話。事件の記録を開くと、読了した物語のテーマがわかります。顧問の挑戦状ではトキ先生と９番勝負。どの話からでも遊べます。</span></div><div class="item"><span><b>以前の特別編を遊んだ方へ</b>Ver. 1.8.0 の事件は「青い封筒の行方」、Ver. 1.9.0 の事件は「雨音の切れ目」から、同じブラウザで続きを遊べます。</span></div><div class="item"><span><b>Ver. 1.7.0　／　最後の拍手</b>学園と地下を小さなソルとセレナが歩きます。地下の通路でネズミとばったり！　勝負の後は移動を再開できます。装備の比較と大技の予告を強化。宝箱25個で秘密の後日談が開きます。</span></div><div class="item"><span><b>Ver. 1.6.1　／　金の宝箱</b>各階にひとつ、アクセサリーが入った金の宝箱を追加。武器と一緒に装備できます。クリアした階は「宝箱を探す」で再戦せずに探索できます。</span></div><div class="item"><span><b>Ver. 1.6.0　／　星降る庭の探検隊</b>地下が全５階に。部員とチームを組み、19種類のネズミに挑もう。階の主は第二形態に変身！　装備の特殊効果、呪文、専用曲を追加し、レベル上限を30に拡張しました。</span></div><div class="item"><span><b>Ver. 1.5.0　／　四季の学園マップ</b>部室や調査先から、六つの場所へ。生徒に話しかけて証言や後日談を聞き、中庭のスミレと四季の写真を集めよう。終章では好きな季節を歩けます。噴水の下には、ネズミたちの地下迷路が……？</span></div><div class="item"><span><b>Ver. 1.4.0　／　保護者の手帳</b>本編・短編のプレイ時間と進行履歴をこのブラウザに自動で記録。タイトルの「保護者」から日別・話別に確認できます。</span></div><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
+ <div class="list"><div class="item"><span><b>Ver. 2.2.0　／　子猫の写真帳</b>猫の目探偵団の全５話を改稿。絵を調べて４つの手がかりを集め、音や光の仕掛けを解こう。相棒ごとの結末、写真帳、寄り道の小話と春の後日談を追加しました。本編では会話履歴から台詞を選んで読み直せます。</span></div><div class="item"><span><b>Ver. 2.1.0　／　猫の目探偵団と中庭さんぽ</b>青い首輪の子猫で遊ぶ特別編は全５話。中庭では生徒会との公開審議、怪盗の追跡、全国推理大会、仲間の相談、学園新聞、夜の七不思議とトキの記憶が待っています。</span></div><div class="item"><span><b>Ver. 2.0.0　／　二つの番外編</b>放課後審議室は全９話。事件の記録を開くと、読了した物語のテーマがわかります。顧問の挑戦状ではトキ先生と９番勝負。どの話からでも遊べます。</span></div><div class="item"><span><b>以前の特別編を遊んだ方へ</b>Ver. 1.8.0 の事件は「青い封筒の行方」、Ver. 1.9.0 の事件は「雨音の切れ目」から、同じブラウザで続きを遊べます。</span></div><div class="item"><span><b>Ver. 1.7.0　／　最後の拍手</b>学園と地下を小さなソルとセレナが歩きます。地下の通路でネズミとばったり！　勝負の後は移動を再開できます。装備の比較と大技の予告を強化。宝箱25個で秘密の後日談が開きます。</span></div><div class="item"><span><b>Ver. 1.6.1　／　金の宝箱</b>各階にひとつ、アクセサリーが入った金の宝箱を追加。武器と一緒に装備できます。クリアした階は「宝箱を探す」で再戦せずに探索できます。</span></div><div class="item"><span><b>Ver. 1.6.0　／　星降る庭の探検隊</b>地下が全５階に。部員とチームを組み、19種類のネズミに挑もう。階の主は第二形態に変身！　装備の特殊効果、呪文、専用曲を追加し、レベル上限を30に拡張しました。</span></div><div class="item"><span><b>Ver. 1.5.0　／　四季の学園マップ</b>部室や調査先から、六つの場所へ。生徒に話しかけて証言や後日談を聞き、中庭のスミレと四季の写真を集めよう。終章では好きな季節を歩けます。噴水の下には、ネズミたちの地下迷路が……？</span></div><div class="item"><span><b>Ver. 1.4.0　／　保護者の手帳</b>本編・短編のプレイ時間と進行履歴をこのブラウザに自動で記録。タイトルの「保護者」から日別・話別に確認できます。</span></div><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
  <div class="item"><span><b>証言と証拠の照合</b>証拠を選ぶと中身を確認できます。推理を伝える前に、選び直したい答えだけ修正できます。</span></div>
  <div class="item"><span><b>第6話からの時系列推理</b>手帳を頼りに出来事を並べましょう。第9話からは必要な手順も一つ増えます。</span></div></div>
  <div class="actions">${gold('close','閉じる')}</div>`);
@@ -133,7 +133,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-act]');if(!el||el.disabled)return;
  const [action,id]=el.dataset.act.split(':'),i=Number(id);
  if(view==='rain'&&action==='sound')Rain.clearSound();
- if(action!=='rainPlay')orchestra.cue(['next','further','claim'].includes(action)?'paper':'click');
+ if(!['rainPlay','blListen','blMove'].includes(action))orchestra.cue(['next','further','claim'].includes(action)?'paper':'click');
  if(!common(action,i)&&!Yard.act(action,i)&&!Chamber.act(action,i)&&!Mentor.act(action,i)&&!Rain.act(action,i)&&!Love.act(action,i)&&!Cross.act(action,i)&&!anotherAct(action,i)&&g&&view==='play')act(action,i);
 })
 
@@ -163,7 +163,7 @@ function story(lines,pic,t){
  const [id,line,fx]=lines[g.page],last=g.page===lines.length-1;
  pic=sceneFor(lines)||pic;
  const skip=g.stage==='prologue'?'推理へ':g.stage==='intro'?'依頼を確認':'場面を送る';
- draw(pic,header(t)+reactionText(fx)+`<div class="novel"><div class="spread"><span>${g.page+1} / ${lines.length}</span><div class="row">${pic.startsWith('@')?chip('hideArt','挿絵'):''}${chip('log','会話履歴')}${chip('skip',skip)}</div></div>
+ draw(pic,header(t)+reactionText(fx)+`<div class="novel"><div class="spread"><div class="readPosition">${g.page?chip('readAt:'+(g.page-1),'‹ 前へ'):''}<span>${g.page+1} / ${lines.length}</span></div><div class="row">${pic.startsWith('@')?chip('hideArt','挿絵'):''}${chip('log','会話履歴')}${chip('skip',skip)}</div></div>
  <button class="line paper arrive" data-act="next">${id==null?'':face(id)}<span><b>${id==null?'放課後':cast[id]}</b>${line}</span><span class="advance">${last?'次へ':'▼'}</span></button></div>`,pic.startsWith('@')?'storyScene':'');
 }
 function forward(){
@@ -189,15 +189,25 @@ function act(a,i){
  case 'menu':modal('部員手帳',`<div class="item">${face(g.lead)}<span><b>${esc(g.name)}　／　${cast[g.lead]}</b>記録 0${slot+1}　${locationText(g)}</span></div><div class="actions">${soundButton()}${chip('help','遊び方')}${chip('album','事件図鑑')}${chip('version','Ver. '+RELEASE)}${chip('parents','保護者用管理','family')}</div><div class="actions">${bt('manual','今すぐ保存')}${gold('backhome','保存してタイトルへ','home')}</div>`);break;
  case 'manual':pop.close();if(save())toast('保存しました');break;
  case 'backhome':pop.close();if(save())title();break;
- case 'log':modal('会話履歴',getLines().slice(0,g.page+1).map(([id,l])=>`<p class="note"><b class="wine">${cast[id]||'放課後'}</b>　${l}</p><br>`).join(''));break;
+ case 'log':{
+  const lines=getLines();
+  modal('会話履歴',`<p class="dim">読み返したい台詞を選ぶと、その場面に戻ります。</p><div class="readHistory">${lines.slice(0,g.page+1).map(([id,l],j)=>bt('readAt:'+j,`<b>${j+1}　${cast[id]||'放課後'}</b>${l}`,'','historyLine'+(j===g.page?' current':''))).join('')}</div>`);
+  pop.scrollTop=pop.scrollHeight;
+  break;
+ }
+ case 'readAt':if(Number.isInteger(i)&&i>=0&&i<=g.page)commit({page:i});break;
  case 'skip':case 'next':if(a==='next'&&g.page<getLines().length-1)commit({page:g.page+1});else forward();break;
  default:gameAct(a,i);
  }
 }
 function getLines(){return g.stage==='prologue'?prologue():g.stage==='founding'?founding():g.stage==='after'?afterLines():intro()}
 document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&!Family.visible()&&!pop.open){
+  const back=$('.readPosition button,[data-act=blPrev]');
+  if(back){e.preventDefault();back.click();return}
+ }
  if(Walk.shown()||Family.visible()||!['Enter',' '].includes(e.key)||e.repeat||pop.open||document.activeElement!==document.body)return;
- const advance=$('[data-act=next],[data-act=sideNext],[data-act=further],[data-act=listen],[data-act=floor],[data-act=xNext],[data-act=loveNext],[data-act=rainNext],[data-act=ygNext],[data-act=dcNext],[data-act=mtNext],.finishLetter .btn[data-act^="mtPage:"]');
+ const advance=$('[data-act=next],[data-act=sideNext],[data-act=further],[data-act=listen],[data-act=floor],[data-act=xNext],[data-act=loveNext],[data-act=rainNext],[data-act=ygNext],[data-act=blNext],[data-act=dcNext],[data-act=mtNext],.finishLetter .btn[data-act^="mtPage:"]');
  if(advance){e.preventDefault();advance.click()}
 });
 title();

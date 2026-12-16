@@ -159,6 +159,6 @@ const Chamber=(()=>{
   }
   return true;
  }
- return {act,open,shelf,titles,slots,theme,slotTitle,record,track,trial,won,header,update,snapshot};
+ return {act,load,open,shelf,titles,slots,theme,slotTitle,record,track,trial,won,header,update,snapshot};
 })();
 if(typeof module!=='undefined')module.exports=Chamber;

@@ -35,7 +35,7 @@ const {places,points,step,route,length,sites,seasons,sights,seasonFor}=Campus;
  }
  function dock(){
   const n=g.walk.node,id=guest(),atPlace=id!=null;
-  const cta=atPlace?gold('campTalk','話しかける','heart')+bt('campFind','調べる','lens'):'';
+  const cta=atPlace?gold('campTalk','話しかける','heart')+bt('campFind','調べる','lens')+(n===4?bt('garden','中庭さんぽ','paw'):''):'';
   const enter=g.stage==='final'?'':g.stage==='hub'?gold('campCase','第'+(g.c+1)+'話へ','play'):
    bt('campField','事件現場','lens')+bt('campAnnex',fieldCases[g.c].map,'book');
   const active=n===sites[g.c]&&g.stage!=='final';
@@ -212,7 +212,7 @@ function photo(i){
   if(!shown()||inMotion&&a!=='campLeave')return;
   switch(a){
    case 'campLeave':commit({walk:null});break;
-   case 'campHelp':modal('学園の歩き方',`<p class="leadline">建物か生徒を選ぶと、そこまで歩きます。十字ボタン、矢印キー、WASDでも小道を一歩ずつ進めます。明るい矢印の方向へ進めます。</p><p class="leadline">到着したら「話しかける」か「調べる」。キーボードでは決定キーと X が使えます。「！」は写真の依頼、「？」は事件の証言です。</p><p class="leadline">写真の依頼は寄り道です。いつでも右上から本編へ戻れます。中庭で「調べる」を選ぶと、地下迷路の入り口を発見できます。</p><div class="actions">${gold('close','歩いてみる')}</div>`);break;
+   case 'campHelp':modal('学園の歩き方',`<p class="leadline">建物か生徒を選ぶと、そこまで歩きます。十字ボタン、矢印キー、WASDでも小道を一歩ずつ進めます。明るい矢印の方向へ進めます。</p><p class="leadline">到着したら「話しかける」か「調べる」。キーボードでは決定キーと X が使えます。「！」は写真の依頼、「？」は事件の証言です。</p><p class="leadline">中庭では「中庭さんぽ」で噴水の周りを歩き、猫の事件にも挑戦できます。写真の依頼は寄り道です。いつでも右上から本編へ戻れます。中庭で「調べる」を選ぶと、地下迷路の入り口を発見できます。</p><div class="actions">${gold('close','歩いてみる')}</div>`);break;
    case 'campGo':travel(i);break;
    case 'campStep':arrow(i);break;
    case 'campSite':if(g.walk.node!==sites[g.c])travel(sites[g.c]);else if(g.stage==='hub')depart();else commit({stage:'explore',walk:null});break;

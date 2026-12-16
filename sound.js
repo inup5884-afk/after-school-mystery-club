@@ -75,6 +75,8 @@ const orchestra=(()=>{
   switch(id){
   case 'paper':beep(3800,0,.16,.16,'dust',600);beep(800,.054,.21,.16,'dust',4500);break;
   case 'click':beep(810,0,.095,.1,'sine',590);break;
+  case 'chirp':beep(660,0,.11,.075,'sine',990);beep(995,.08,.26,.1,'sine',580);break;
+  case 'purr':for(let i=0;i<17;i++)beep(83+i%3*5,i*.042,.074,.13,'triangle',56);break;
   case 'step':beep(240,0,.15,.07,'triangle',86);break;
   case 'clash':beep(8000,0,.45,.45,'dust',350);beep(240,0,.45,.58,'triangle',37);phrase([494,988,1480],.047,.10);break;
   case 'press':beep(150,0,.32,.4,'triangle',48);beep(2400,.02,.12,.24,'dust',500);phrase([370,494],.056,.1);break;

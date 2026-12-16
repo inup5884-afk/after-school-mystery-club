@@ -11,7 +11,7 @@ const gold=(a,t,i,d)=>bt(a,t,i,'btn gold',d), chip=(a,t,i)=>bt(a,t,i,'chip');
 const dots=()=>Array.from({length:18},(_,i)=>`<i class="glow" style="left:${(i*13)%96}%;top:${(i*87)%97}%;animation-delay:-${i*1.32}s"></i>`).join('');
 function draw(pic,body,css='dusk'){
  scene.innerHTML='';scene.dataset.pic=pic||'';
- const track=view==='chamber'?Chamber.track():view==='mentor'?Mentor.track():view==='rain'?Rain.track():view==='love'?Love.track():view==='play'&&g?.stage==='battle'&&!g.walk&&!g.under&&(!g.heard||g.verify)&&['counter','strike','answer'].includes(g.cross?.phase)?'pursuit':Burrow.active()?(g.cellar.victory?'friends':g.cellar.fight?(Cellar.enemy(g.cellar).boss?'moonrise':'trial'):'mystery'):!g||['prologue','first','founding','hub'].includes(g.stage)?'sunset':g.stage==='battle'&&g.heard&&!g.objection?'friends':['battle','timeline','reason','hearing'].includes(g.stage)?'trial':g.stage==='end'&&g.end==='BAD'?'mystery':['end','after','final'].includes(g.stage)?'friends':'mystery';
+ const track=view==='yard'?Yard.track():view==='chamber'?Chamber.track():view==='mentor'?Mentor.track():view==='rain'?Rain.track():view==='love'?Love.track():view==='play'&&g?.stage==='battle'&&!g.walk&&!g.under&&(!g.heard||g.verify)&&['counter','strike','answer'].includes(g.cross?.phase)?'pursuit':Burrow.active()?(g.cellar.victory?'friends':g.cellar.fight?(Cellar.enemy(g.cellar).boss?'moonrise':'trial'):'mystery'):!g||['prologue','first','founding','hub'].includes(g.stage)?'sunset':g.stage==='battle'&&g.heard&&!g.objection?'friends':['battle','timeline','reason','hearing'].includes(g.stage)?'trial':g.stage==='end'&&g.end==='BAD'?'mystery':['end','after','final'].includes(g.stage)?'friends':'mystery';
  orchestra.score(track);
  if(pic?.startsWith('@')){scene.innerHTML=unpack(pic);pic=null}
  if(pic?.startsWith('chapter')){scene.innerHTML=chapterImage(Number(pic.slice(7)));pic=null}
@@ -51,7 +51,7 @@ function save(){
  if(!g||slot<0)return false;
  try{g.time=Date.now();localStorage.setItem(key(slot),JSON.stringify(g));return true}catch{toast('保存できません。ブラウザの保存設定をご確認ください。');return false}
 }
-const RELEASE='2.0.0';
+const RELEASE='2.1.0';
 function chapterImage(i){
  return `<div class="chapterArt" style="background-image:url(assets/key${Math.floor(i/2)}.jpg);background-position:center ${i%2?'bottom':'top'}"></div>`;
 }
@@ -66,11 +66,12 @@ function title(){
  const resume=slots.map(read).filter(r=>r&&!r.error).sort((a,b)=>b.time-a.time)[0];
  const c=titleChapter(resume);
  const caption=c<0?(resume?'序章　放課後の小さな謎':''):`第${c+1}話　${ep[c]}`;
- draw(c<0?'evening':'chapter'+c,`${dots()}<div class="titletools">${soundButton()}${chip('help','遊び方','book')}${chip('parents','保護者','family')}</div>
+ draw(c<0?'evening':'chapter'+c,`${dots()}<div class="titletools">${chip('garden','中庭さんぽ','map')}${soundButton()}${chip('help','遊び方','book')}${chip('parents','保護者','family')}</div>
  <div class="homebox arrive"><div class="brand20"><div class="brandOver">AFTER SCHOOL MYSTERY CLUB</div><h1 class="wordmark"><span>${icon('paw')}放課後</span>ミステリー<span>クラブ${icon('lens')}</span></h1><p class="tag">謎を解くたび、仲間が増える。</p></div>
  <div class="homeMenu">${caption?`<div class="currentCase">${caption}</div>`:''}
  ${resume?gold('load','つづきから','book')+bt('new','本編を始める','paw'):gold('new','本編を始める','paw')+bt('load','つづきから','book','btn',true)}
  <div class="sideLine">番 外 編</div>
+ ${bt('kittens','<i class="kitIcon"></i>猫の目探偵団 <small>特別編 全５話</small>','','btn sideEntry kitEntry')}
  ${bt('chamber','放課後審議室 <small>全９話</small>','book','btn sideEntry')}${bt('mentor','顧問の挑戦状 <small>全９話</small>','lens','btn sideEntry teachEntry')}
  ${unlocked?bt('another','アナザーストーリー','heart','chip'):''}</div></div>
  ${bt('version','本編 全10話　◆　Ver. '+RELEASE,'','colophon')}`,'home launch');
@@ -78,7 +79,7 @@ function title(){
 function releaseNotes(){
  modal('バージョン情報',`<div class="over">TEST PLAY　／　Ver. ${RELEASE}</div><h3>放課後ミステリークラブ</h3>
  <p class="leadline">全10話に各3通りの真相。登場人物と過ごした放課後を、事件図鑑に残せます。</p>
- <div class="list"><div class="item"><span><b>Ver. 2.0.0　／　二つの番外編</b>放課後審議室は全９話。事件の記録を開くと、読了した物語のテーマがわかります。顧問の挑戦状ではトキ先生と９番勝負。どの話からでも遊べます。</span></div><div class="item"><span><b>以前の特別編を遊んだ方へ</b>Ver. 1.8.0 の事件は「青い封筒の行方」、Ver. 1.9.0 の事件は「雨音の切れ目」から、同じブラウザで続きを遊べます。</span></div><div class="item"><span><b>Ver. 1.7.0　／　最後の拍手</b>学園と地下を小さなソルとセレナが歩きます。地下の通路でネズミとばったり！　勝負の後は移動を再開できます。装備の比較と大技の予告を強化。宝箱25個で秘密の後日談が開きます。</span></div><div class="item"><span><b>Ver. 1.6.1　／　金の宝箱</b>各階にひとつ、アクセサリーが入った金の宝箱を追加。武器と一緒に装備できます。クリアした階は「宝箱を探す」で再戦せずに探索できます。</span></div><div class="item"><span><b>Ver. 1.6.0　／　星降る庭の探検隊</b>地下が全５階に。部員とチームを組み、19種類のネズミに挑もう。階の主は第二形態に変身！　装備の特殊効果、呪文、専用曲を追加し、レベル上限を30に拡張しました。</span></div><div class="item"><span><b>Ver. 1.5.0　／　四季の学園マップ</b>部室や調査先から、六つの場所へ。生徒に話しかけて証言や後日談を聞き、中庭のスミレと四季の写真を集めよう。終章では好きな季節を歩けます。噴水の下には、ネズミたちの地下迷路が……？</span></div><div class="item"><span><b>Ver. 1.4.0　／　保護者の手帳</b>本編・短編のプレイ時間と進行履歴をこのブラウザに自動で記録。タイトルの「保護者」から日別・話別に確認できます。</span></div><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
+ <div class="list"><div class="item"><span><b>Ver. 2.1.0　／　猫の目探偵団と中庭さんぽ</b>青い首輪の子猫で遊ぶ特別編は全５話。中庭では生徒会との公開審議、怪盗の追跡、全国推理大会、仲間の相談、学園新聞、夜の七不思議とトキの記憶が待っています。</span></div><div class="item"><span><b>Ver. 2.0.0　／　二つの番外編</b>放課後審議室は全９話。事件の記録を開くと、読了した物語のテーマがわかります。顧問の挑戦状ではトキ先生と９番勝負。どの話からでも遊べます。</span></div><div class="item"><span><b>以前の特別編を遊んだ方へ</b>Ver. 1.8.0 の事件は「青い封筒の行方」、Ver. 1.9.0 の事件は「雨音の切れ目」から、同じブラウザで続きを遊べます。</span></div><div class="item"><span><b>Ver. 1.7.0　／　最後の拍手</b>学園と地下を小さなソルとセレナが歩きます。地下の通路でネズミとばったり！　勝負の後は移動を再開できます。装備の比較と大技の予告を強化。宝箱25個で秘密の後日談が開きます。</span></div><div class="item"><span><b>Ver. 1.6.1　／　金の宝箱</b>各階にひとつ、アクセサリーが入った金の宝箱を追加。武器と一緒に装備できます。クリアした階は「宝箱を探す」で再戦せずに探索できます。</span></div><div class="item"><span><b>Ver. 1.6.0　／　星降る庭の探検隊</b>地下が全５階に。部員とチームを組み、19種類のネズミに挑もう。階の主は第二形態に変身！　装備の特殊効果、呪文、専用曲を追加し、レベル上限を30に拡張しました。</span></div><div class="item"><span><b>Ver. 1.5.0　／　四季の学園マップ</b>部室や調査先から、六つの場所へ。生徒に話しかけて証言や後日談を聞き、中庭のスミレと四季の写真を集めよう。終章では好きな季節を歩けます。噴水の下には、ネズミたちの地下迷路が……？</span></div><div class="item"><span><b>Ver. 1.4.0　／　保護者の手帳</b>本編・短編のプレイ時間と進行履歴をこのブラウザに自動で記録。タイトルの「保護者」から日別・話別に確認できます。</span></div><div class="item"><span><b>Ver. 1.3.0　／　もうひとつの放課後</b>各話に追加の現場と聞き込み、真相ごとの一枚絵が登場。第7話では生徒会と公開審議へ。終章に着くと、別の人物で遊べる短編が開きます。</span></div><div class="item"><span><b>話ごとのタイトルイラスト</b>最後に保存した記録に合わせて絵が変わります。部室では次の話の絵になります。事件図鑑からも見返せます。</span></div>
  <div class="item"><span><b>証言と証拠の照合</b>証拠を選ぶと中身を確認できます。推理を伝える前に、選び直したい答えだけ修正できます。</span></div>
  <div class="item"><span><b>第6話からの時系列推理</b>手帳を頼りに出来事を並べましょう。第9話からは必要な手順も一つ増えます。</span></div></div>
  <div class="actions">${gold('close','閉じる')}</div>`);
@@ -115,7 +116,7 @@ function common(action,i){
  case 'version':releaseNotes();break;
  case 'parents':pop.close();Family.open();break;
  case 'title':pop.close();title();break;
- case 'help':modal('遊び方',`<div class="note"><b>１　主人公を選ぶ</b><p>あなたの名前で部員手帳を作ります。物語の中ではソルとセレナが、お互いを元の名前で呼びます。</p><br><b>２　調査と証言対決</b><p>光る印と人物を調べ、手帳で証言と証拠を比べよう。対決では三つの証言を左右に送り、気になる言葉を揺さぶって、証拠を示します。「共感する」で相手の気持ちに寄り添うこともできます。第4話からは別の場所でも調査し、再証言を得てください。対決では本音を聞いた後も証拠で裏づけます。第6話からは別の証拠で反論をくつがえし、出来事を古い順に並べてみよう。</p><br><b>３　推理と仲間</b><p>関わった人物、仕掛け、動機を推理します。話を最後まで聞くと、部員に誘う機会が生まれます。別の周では手がかりも変わります。</p><br><p>クリック・タップで操作。会話中は Enter キーかスペースキーでも進めます。画面を進めるたびに自動保存します。</p><br><b>４　プレイの記録</b><p>遊んだ時間、調査や対決などの進み具合をこのブラウザに記録します。「保護者」の画面で最近90日分を確認できます。名前や入力内容は活動ログに含めません。</p><br><b>５　学園を歩く</b><p>部室の「学園マップ」か調査中の「マップ」から出発。行き先を選ぶか、十字ボタン・矢印キー・WASDで歩きます。中庭のスミレを訪ねてみよう。</p><br><b>６　番外編を選ぶ</b><p>「放課後審議室」では事件を調べ、最後の提案で二人のその後を決めます。「顧問の挑戦状」ではトキ先生と知恵比べ。答えの根拠まで示せば勝利です。どちらも好きな話から遊べて、一話ずつ本編とは別に自動保存されます。</p></div>`);break;
+ case 'help':modal('遊び方',`<div class="note"><b>１　主人公を選ぶ</b><p>あなたの名前で部員手帳を作ります。物語の中ではソルとセレナが、お互いを元の名前で呼びます。</p><br><b>２　調査と証言対決</b><p>光る印と人物を調べ、手帳で証言と証拠を比べよう。対決では三つの証言を左右に送り、気になる言葉を揺さぶって、証拠を示します。「共感する」で相手の気持ちに寄り添うこともできます。第4話からは別の場所でも調査し、再証言を得てください。対決では本音を聞いた後も証拠で裏づけます。第6話からは別の証拠で反論をくつがえし、出来事を古い順に並べてみよう。</p><br><b>３　推理と仲間</b><p>関わった人物、仕掛け、動機を推理します。話を最後まで聞くと、部員に誘う機会が生まれます。別の周では手がかりも変わります。</p><br><p>クリック・タップで操作。会話中は Enter キーかスペースキーでも進めます。画面を進めるたびに自動保存します。</p><br><b>４　プレイの記録</b><p>遊んだ時間、調査や対決などの進み具合をこのブラウザに記録します。「保護者」の画面で最近90日分を確認できます。名前や入力内容は活動ログに含めません。</p><br><b>５　学園を歩く</b><p>部室の「学園マップ」か調査中の「マップ」から出発。行き先を選ぶか、十字ボタン・矢印キー・WASDで歩きます。中庭のスミレを訪ねてみよう。</p><br><b>６　番外編を選ぶ</b><p>「放課後審議室」では事件を調べ、最後の提案で二人のその後を決めます。「顧問の挑戦状」ではトキ先生と知恵比べ。答えの根拠まで示せば勝利です。どちらも好きな話から遊べて、一話ずつ本編とは別に自動保存されます。</p><br><b>７　中庭さんぽと猫の目探偵団</b><p>タイトルからどちらも直接遊べます。中庭では光る肉球を追ってみよう。子猫の事件ではヒントに合う場所へ移動し、匂いや音、すき間を調べよう。「肉球メモ」でいつでも手がかりを読み返せます。</p></div>`);break;
  case 'sound':mixer();break;
  case 'quiet':orchestra.volume('bgm',0);orchestra.volume('se',0);mixer();break;
  case 'new':draft={lead:0,name:''};profile();break;
@@ -133,7 +134,7 @@ document.addEventListener('click',e=>{
  const [action,id]=el.dataset.act.split(':'),i=Number(id);
  if(view==='rain'&&action==='sound')Rain.clearSound();
  if(action!=='rainPlay')orchestra.cue(['next','further','claim'].includes(action)?'paper':'click');
- if(!common(action,i)&&!Chamber.act(action,i)&&!Mentor.act(action,i)&&!Rain.act(action,i)&&!Love.act(action,i)&&!Cross.act(action,i)&&!anotherAct(action,i)&&g&&view==='play')act(action,i);
+ if(!common(action,i)&&!Yard.act(action,i)&&!Chamber.act(action,i)&&!Mentor.act(action,i)&&!Rain.act(action,i)&&!Love.act(action,i)&&!Cross.act(action,i)&&!anotherAct(action,i)&&g&&view==='play')act(action,i);
 })
 
 function prologue(){
@@ -196,7 +197,7 @@ function act(a,i){
 function getLines(){return g.stage==='prologue'?prologue():g.stage==='founding'?founding():g.stage==='after'?afterLines():intro()}
 document.addEventListener('keydown',e=>{
  if(Walk.shown()||Family.visible()||!['Enter',' '].includes(e.key)||e.repeat||pop.open||document.activeElement!==document.body)return;
- const advance=$('[data-act=next],[data-act=sideNext],[data-act=further],[data-act=listen],[data-act=floor],[data-act=xNext],[data-act=loveNext],[data-act=rainNext],[data-act=dcNext],[data-act=mtNext],.finishLetter .btn[data-act^="mtPage:"]');
+ const advance=$('[data-act=next],[data-act=sideNext],[data-act=further],[data-act=listen],[data-act=floor],[data-act=xNext],[data-act=loveNext],[data-act=rainNext],[data-act=ygNext],[data-act=dcNext],[data-act=mtNext],.finishLetter .btn[data-act^="mtPage:"]');
  if(advance){e.preventDefault();advance.click()}
 });
 title();
@@ -206,6 +207,8 @@ else if(location.hash==='#rain')Chamber.open(7);
 else if(location.hash==='#chamber')Chamber.shelf();
 else if(/^#file[1-9]$/.test(location.hash))Chamber.open(Number(location.hash.at(-1)));
 else if(location.hash==='#mentor')Mentor.shelf();
+else if(location.hash==='#garden')Yard.start();
+else if(location.hash==='#cat')Yard.act('kittens');
 
 const current=()=>cases[g.c], variant=()=>current().variants[g.v],anchor=()=>current().ids[0];
 const skills=['観察','聞き取り','音の分析','記録の照合','矛盾の整理','聞き込み','現場検証','直感','状況整理','心情理解','機器の検証','足跡の確認','記録照会','実験'];
@@ -223,7 +226,7 @@ function hub(final=false){
  <h2>${final?'放課後は、ここで。':`<small>第 ${g.c+1} 話</small>${ep[g.c]}`}</h2>
  <p>${final?ending:note}</p>
  <div class="people">${members()}</div><p class="hint">部員を選ぶと会話できます</p>
- <div class="campus">${chip('chamber','放課後審議室','book')}${chip('mentor','顧問の挑戦状','lens')}${Cellar.allChests(g.cellar)?chip('burEncore:0','最後の拍手','book'):''}${g.starMedal?bt('burMedal',Burrow.portrait('medal')+'星祭りのメダル','','chip prizeChip'):''}${g.moonBell?bt('burPrize',Burrow.portrait('bell')+'月灯りの鈴','','chip prizeChip'):''}${chip('sumire','学園の友人　スミレ','heart')}</div>${photo?chip('photo','最初の５人の写真','paw'):''}${guests.length?chip('letters','届いた手紙　'+guests.length+'通','heart'):''}
+ <div class="campus">${chip('garden','中庭さんぽ','map')}${chip('chamber','放課後審議室','book')}${chip('mentor','顧問の挑戦状','lens')}${Cellar.allChests(g.cellar)?chip('burEncore:0','最後の拍手','book'):''}${g.starMedal?bt('burMedal',Burrow.portrait('medal')+'星祭りのメダル','','chip prizeChip'):''}${g.moonBell?bt('burPrize',Burrow.portrait('bell')+'月灯りの鈴','','chip prizeChip'):''}${chip('sumire','学園の友人　スミレ','heart')}</div>${photo?chip('photo','最初の５人の写真','paw'):''}${guests.length?chip('letters','届いた手紙　'+guests.length+'通','heart'):''}
  <div class="actions">${bt('campMap','学園マップ','map')}${final?bt('another','アナザーストーリー','heart')+bt('album','事件図鑑','book')+gold('loop','次の周へ','paw'):gold('depart','調査に出る','lens')}</div></section>`,'clubbg');
 }
 function supportMode(n){

@@ -11,11 +11,12 @@ const Family=(()=>{
   after:'解決編に到達',end:'事件の結末を記録',final:'終章に到達'
  };
  const shortLabels={intro:'短編の始まり',investigate:'現場を調査',deduce:'推理に挑戦',choose:'結末を選択',end:'短編の結末に到達'};
- const slotName=s=>Chamber.slotTitle(s)||Mentor.slotTitle(s)||(s.startsWith('side')?'短編・'+cast[perspectives[Number(s.slice(-1))].id]:'記録 0'+s);
- const chapterName=(c,s)=>Chamber.slotTitle(s)||Mentor.slotTitle(s)||(s.startsWith('side')?perspectives[Number(s.slice(-1))].title:
+ const slotName=s=>s==='yard'?'中庭・猫の目探偵団':Chamber.slotTitle(s)||Mentor.slotTitle(s)||(s.startsWith('side')?'短編・'+cast[perspectives[Number(s.slice(-1))].id]:'記録 0'+s);
+ const chapterName=(c,s)=>s==='yard'?'中庭・猫の目探偵団':Chamber.slotTitle(s)||Mentor.slotTitle(s)||(s.startsWith('side')?perspectives[Number(s.slice(-1))].title:
   c===0?'序章　クラブ結成':c===11?'終章　放課後の部室':`第${c}話　${ep[c-1]}`);
  let previous=null;
  function snapshot(){
+  if(view==='yard')return Yard.snapshot();
   if(view==='chamber')return Chamber.snapshot();
   if(view==='mentor')return Mentor.snapshot();
   if(view==='rain'){

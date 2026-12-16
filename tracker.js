@@ -64,7 +64,7 @@
   }
 
   function normalizeContext(meta) {
-    if (!meta || typeof meta.slot !== "string" || !/^(1|2|3|love|rain|file[1345689]|tutor[1-9]|side[0-2])$/.test(meta.slot) ||
+    if (!meta || typeof meta.slot !== "string" || !/^(1|2|3|love|rain|file[1345689]|yard|tutor[1-9]|side[0-2])$/.test(meta.slot) ||
         !Number.isInteger(meta.chapter) || meta.chapter < 0 || meta.chapter > 11 ||
         !Number.isInteger(meta.round) || meta.round < 0) return null;
     return { slot: meta.slot, chapter: meta.chapter, round: meta.round };

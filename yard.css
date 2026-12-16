@@ -1,0 +1,197 @@
+/* 中庭、猫の目探偵団 */
+.homeMenu .btn.kitEntry:after{background:linear-gradient(#a24b31,#622333);box-shadow:inset 0 0 0 3px #672638,inset 0 0 0 4px #efbc7d66}
+.kitIcon{width:2.2em;aspect-ratio:1;background:url(assets/kitWalk.webp) left top/400% 200%;margin-block:-.45em}
+.homeMenu .kitEntry{padding-inline:14px}
+.launch+#app .titletools [data-act=garden]:after{background:#144438ed}
+@media(max-height:730px){
+ .launch+#app .homebox{gap:9px}
+ .homeMenu .btn{min-height:41px;padding-block:6px}
+}
+@media(orientation:portrait) and (max-height:755px){
+ .launch+#app .homebox{margin-top:31svh}
+ .homeMenu .btn{min-height:37px;padding-block:4px;font-size:15px}
+ .homeMenu .btn.kitEntry small{font-size:11px}
+}
+@media(max-width:485px){
+ .launch+#app .titletools .chip{padding:6px 10px;font-size:11px;gap:3px}
+ .launch+#app .titletools .ico{display:none}
+}
+@media(orientation:landscape) and (max-height:535px){
+ .homeMenu .btn{min-height:30px;padding-block:4px;font-size:13px}
+ .launch+#app .homebox{gap:4px}
+ .homeMenu .kitIcon{width:2em}
+ .launch+#app .titletools .chip{padding:5px 10px;font-size:11px}
+}
+#scene.ygbg:after{background:radial-gradient(ellipse at top,#564658,#20213a 58%,#0d1120)}
+#app:has(.ygShell),#app:has(.ygEvent){padding:8px max(10px,env(safe-area-inset-left));justify-content:center;align-items:center}
+.ygShell,.ygEvent{--brass:#f3cea1;--plum:#291c38;width:min(100%,calc((100svh - 139px)*1.5),1420px);display:grid;gap:8px;isolation:isolate}
+.ygHead,.ygFoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ygHead h2{font-size:clamp(17px,1.65vw,26px);color:#ffdfab;letter-spacing:.08em;display:flex;align-items:center;gap:.35em;margin:0}
+.ygHead .row{gap:6px}
+.ygField{position:relative;isolation:isolate;border:2px solid var(--brass);outline:1px solid #91695c;outline-offset:2px;box-shadow:0 14px 42px #08051288;cursor:pointer;overflow:hidden;aspect-ratio:3/2;width:100%;touch-action:manipulation;background:#443038}
+.ygField>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.season0.m0 .ygField>img{filter:hue-rotate(-12deg) brightness(1.04)}
+.season1.m0 .ygField>img{filter:hue-rotate(17deg)}
+.season3.m0 .ygField>img{filter:saturate(.54) brightness(1.1)}
+.ygShell.m2 .ygField>img{filter:sepia(.72) contrast(.92)}
+.ygLight{position:absolute;inset:0;pointer-events:none}
+.m1 .ygLight{background:radial-gradient(circle at var(--x) var(--y),#ffffbb38 0%,transparent 22%,#03022459 50%)}
+.ygLight i{position:absolute;background:#d7fcff;box-shadow:0 0 8px 4px #34e3fe;animation:ygFly 3.5s ease-in-out infinite alternate;width:4px;height:4px;border-radius:50%}
+@keyframes ygFly{to{opacity:.2;translate:6px -15px}}
+.ygSpot,.ygTrack,.ygDuo{position:absolute;translate:-50% -50%;background:none;border:0;color:white;padding:0;cursor:pointer;z-index:3;min-height:42px}
+.ygSpot{display:grid;place-items:center}
+.ygSpot span{display:block;white-space:nowrap;font:700 clamp(14px,1.5vw,19px)/1.3 var(--serif);letter-spacing:.03em;background:linear-gradient(135deg,#301d3bf5,#17152ff5);box-shadow:0 3px 7px #33102270,inset 0 0 0 2px #261c32,inset 0 0 0 3px #f8cc9c63;border:1px solid #ffe0ab;border-radius:5px;padding:7px 14px}
+.ygSpot:after{content:'';height:8px;width:8px;position:absolute;top:calc(100% - 2px);rotate:45deg;border:1px solid #531f33;background:#ffe08b;box-shadow:0 0 7px #fff}
+.ygSpot.quiet{opacity:.65}
+.ygSpot.solved span{background:#153c40ec}
+.ygSpot.current span,.ygSpot:hover span,.ygSpot:focus-visible span{color:#501930;background:linear-gradient(#fffce2,#ebbd70)}
+.ygDuo{left:23%;top:46%;display:flex;align-items:center;--size:clamp(25px,3vw,44px)}
+.ygDuo .face+.face{margin-left:-5px}
+.ygTrack{width:clamp(38px,6%,62px);display:grid;place-items:center;color:#fffbea;filter:drop-shadow(0 0 5px #ff4075);animation:ygSpark 1.3s alternate ease-in-out infinite}
+.ygTrack svg{width:70%;height:auto;filter:drop-shadow(0 2px 0 #a42c64);rotate:-19deg}
+@keyframes ygSpark{to{scale:1.1;filter:drop-shadow(0 0 6px #8e2987) drop-shadow(0 0 5px #fff)}}
+.ygWalker,.ygKit{width:10.5%;position:absolute;translate:-50% -86%;pointer-events:none;filter:drop-shadow(0 3px 1px #1b092655);z-index:2}
+.ygKit{width:6.8%;translate:46% -74%;z-index:1}
+.ygWalker:before,.ygKit:before{content:'';position:absolute;width:67%;bottom:-1%;left:16%;height:15%;background:#35143252;border-radius:50%;filter:blur(2px)}
+.ygSprite{position:relative;display:block;aspect-ratio:1;width:100%;background-size:400% 200%;background-repeat:no-repeat;transform-origin:center bottom}
+.moving .ygSprite{animation:ygPace .34s steps(1,end) infinite,ygBob .17s ease-in-out infinite}
+@keyframes ygPace{0%{background-position-y:0%}50%{background-position-y:100%}}
+@keyframes ygBob{50%{transform:translateY(-5%) rotate(2deg)}}
+.ygFoot{gap:6px}
+.ygFoot>button:first-child{display:flex;align-items:center;gap:9px;color:#fff4d5;font:600 clamp(14px,1.34vw,19px)/1.5 var(--serif);flex:1;text-align:left;background:none;border:none;cursor:pointer;padding:4px}
+.ygFoot .ico{color:#edbb77;flex-shrink:0}
+.ygFoot .gold .ico{color:inherit}
+.ygEvent{width:min(100%,1180px);gap:2.5vh;margin:auto}
+.ygDuoCard{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:center}
+.yardCG{aspect-ratio:16/9;background-size:200% 200%;width:100%;box-shadow:0 0 0 1px #f4d692;position:relative}
+.ygSub{border:1px solid var(--brass);color:#ffeab9;background:linear-gradient(95deg,#4b1839,#1a2034);font:600 17px var(--serif);text-align:center;padding:11px}
+.ygDuoCard .paper{width:100%;padding:clamp(16px,2vw,30px);margin:0}
+.ygDuoCard .paper h2{font-size:clamp(18px,1.6vw,25px);line-height:1.65}
+.ygDuoCard .paper .item{font-size:17px;line-height:1.45}
+.ygClue{border-left:3px solid #b97249;background:#f8e7cc91;color:#462039;padding:10px 14px;font:600 16px/1.7 var(--serif);margin:12px auto}
+.ygTiles,.ygFriends{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto}
+.ygTiles span{background:#2a1b37;border:1px solid #c08b5d;flex:1;color:#ffe9c0;font:700 clamp(16px,2vw,25px) var(--serif);text-align:center;padding:9px 0}
+.ygTiles span.tuned{background:#186258}
+.ygList,.ygSeals{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.ygSeals p{padding:8px;font-size:15px;background:#eee1d8}
+.ygSeals .done{background:#d5eadc;color:#215342}
+.yardTime{font:bold 18px var(--sans);color:#ffe092}
+.ygPursuit .yardTime{color:#95143e}
+.kitArt{aspect-ratio:3/2;width:100%;background:url(assets/kitTales.webp) 0 0/200% 300%;margin:0 auto 12px;max-width:min(530px,52svh);border-radius:3px}
+.kitArt.kitFriends{background-image:url(assets/kitFriends.webp)}
+.kitRow{display:flex;cursor:pointer;align-items:center;background:#fffcf4;border:1px solid #dcb492;color:#42203d;text-align:left;width:100%;padding:0;gap:14px;overflow:hidden;min-height:54px}
+.kitRow:hover{background:#ffe5ba}
+.kitRow .kitArt{width:23%;height:clamp(50px,10svh,90px);margin:0;background-size:200% auto;aspect-ratio:auto;flex:none}
+.kitRow small{display:block;font:600 12px var(--sans);letter-spacing:.1em;color:#ae5d42}
+.kitRow b{font:700 20px/1.5 var(--serif)}
+.kitRow strong{font:700 15px var(--sans);margin-left:auto;margin-right:16px;color:#9c3953}
+.kitBooks{display:grid;gap:7px}
+.kitBooks p{font:500 15px/1.6 var(--sans);margin:0 0 4px}
+dialog:has(.kitBooks) h2{color:#752940}
+dialog:has(.kitBooks) h2:before{content:'特別編';display:inline-block;color:#a35937;font:600 14px var(--serif);letter-spacing:.06em;margin-right:10px}
+dialog:has(.kitArt) .item .face,dialog:has(.ygFriends) .face,dialog:has([data-act^=ygPair]) .face{--size:42px}
+.yardPhoto{width:min(100%,54svh);margin:12px auto}
+.ygPress{border-block:3px double #6a403d;padding:10px 0;font:600 17px/1.7 var(--serif)}
+.ygPress aside{border-top:1px solid #b9967e;margin-top:10px;font-size:14px;padding-top:10px}
+.ygPress h2{text-align:center;margin-top:6px}
+@media(max-width:760px),(max-height:535px){
+ .ygHead h2{font-size:15px;letter-spacing:0}
+ .ygHead .row{gap:3px}
+ .ygHead .ico{display:none}
+ .ygHead .chip,.ygFoot .chip,.ygFoot .btn{font-size:13px;letter-spacing:0;padding:7px 12px;min-height:35px}
+ .ygShell{width:min(100%,calc((100svh - 108px)*1.5))}
+ .ygFoot>button:first-child{font-size:13px}
+ .ygSpot span{font-size:13px;letter-spacing:0;padding:5px 8px}
+ .ygSpot:after{top:calc(100% - 5px);width:6px;height:6px}
+ .ygDuo{--size:24px}
+ .ygWalker{width:12%}
+ .ygKit{width:8%}
+ .ygDuoCard{gap:9px}
+ .ygDuoCard .paper{padding:14px}
+ .ygDuoCard .paper h2{font-size:16px}
+ .ygDuoCard .paper .item,.ygClue{font-size:14px;padding:7px}
+ .ygSub{font-size:13px;padding:7px}
+ .kitRow{gap:10px}
+ .kitRow b{font-size:16px}
+ .kitRow strong{font-size:13px;margin-right:9px}
+}
+@media(orientation:portrait) and (max-width:850px){
+ .ygShell{width:100%;gap:12px}
+ .ygHead{flex-wrap:wrap}
+ .ygHead .row{margin-left:auto}
+ .ygFoot{display:grid;grid-template-columns:1fr 1fr}
+ .ygFoot>button:first-child{grid-column:1/-1;justify-content:center;font-size:16px;min-height:64px}
+ .ygFoot .btn,.ygFoot .chip{min-height:45px;font-size:16px}
+ .ygDuoCard{display:flex;flex-direction:column;align-items:stretch}
+ .ygDuoCard>div{width:min(100%,65svh);margin:auto}
+ .ygDuoCard .paper h2{font-size:17px}
+ .ygList .item{font-size:14px;padding:8px}
+ .ygHead .row .chip{font-size:12px}
+ .ygHead .row .yardTime{font-size:13px}
+ .ygDuo{top:51%;left:26%}
+ .ygTrack{min-height:30px}
+ .kitRow b{font-size:15px}
+ .kitRow{gap:7px}
+ .kitRow strong{font-size:12px;margin-right:6px}
+}
+@media(max-width:520px) and (orientation:portrait){
+ .ygField{aspect-ratio:1/1.03}
+ .ygField>img{object-fit:fill}
+ .ygWalker{width:15%}
+ .ygKit{width:10%}
+ .ygSpot span{font-size:12px;padding:6px 7px}
+ .ygDuo{--size:21px}
+ .ygSeals{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.ygLight i,.moving .ygSprite,.ygTrack{animation:none}}
+#scene.grounds.ygbg+#app{padding:10px max(10px,env(safe-area-inset-left));background:radial-gradient(ellipse at top,#553a48,#20172c)}
+.ygSpot span{font-size:clamp(13px,1.16vw,16px);border-radius:18px;padding:6px 13px;box-shadow:0 3px 6px #210e1861,inset 0 0 0 2px #342133,inset 0 0 0 3px #f6bc8755}
+.ygSpot.current,.ygSpot[data-act="ygGo:4"]{margin-top:-4%}
+.ygSpot.current:after{display:none}
+.ygSpot[data-act="ygGo:1"].current{margin-top:-2.5%}
+.ygSpot[data-act="ygGo:7"].current,.ygSpot[data-act="ygGo:6"].current{margin-top:4%}
+.ygWalker,.ygKit{z-index:4}
+.ygSpot.quiet{opacity:.7}
+.ygDuo{left:19%;top:54%}
+.ygFriend{width:10%;aspect-ratio:1;position:absolute;translate:-50% -90%;background:none;border:0;cursor:pointer;top:47%;padding:0;filter:drop-shadow(0 3px 2px #291c385e)}
+.friend0{left:32%}
+.friend1{left:68%}
+.ygFriend small{position:absolute;bottom:-4%;left:50%;translate:-50% 0;white-space:nowrap;font:700 clamp(10px,1vw,14px) var(--sans);color:#ffefce;text-shadow:0 1px 2px #31172f;background:#341a30eb;border:1px solid #ffe4b2;padding:1px 6px;border-radius:3px}
+.ygFriend:hover{filter:drop-shadow(0 0 5px white)}
+.ygFriend:hover .ygSprite{transform:translateY(-5%)}
+.ygFriend .ygSprite{transition:transform .16s}
+.ygFriend .ygSprite,.ygWalker .ygSprite,.ygKit .ygSprite{background-position-y:0}
+.catPlay .ygWalker{width:8%;translate:-50% -65%}
+.ygField:has(.ygWalker.moving) .ygDuo{opacity:.2}
+.ygSpot:after{top:88%}
+.kitRow .kitArt{height:auto;aspect-ratio:1.51;background-size:200% 300%;width:min(22%,14svh)}
+.kitRow small{line-height:1.4}
+@media(max-width:700px),(max-height:535px){
+ .ygSpot span{padding:6px 9px;font-size:12px}
+ .ygFriend{width:12.5%}
+ .ygDuo{top:58%}
+ .catPlay .ygWalker{width:11%}
+ .ygSpot[data-act="ygGo:4"]{margin-top:-5%}
+ .kitRow .kitArt{width:min(25%,14svh)}
+ .ygShell{width:min(100%,calc((100svh - 128px)*1.5))}
+ .kitRow b{font-size:15px}
+}
+@media(max-width:520px) and (orientation:portrait){
+ .ygField{aspect-ratio:1.14}
+ .ygShell{width:100%}
+ .ygFriend{width:13.9%;top:45%}
+ .ygWalker{width:14%}
+ .catPlay .ygWalker{width:11.8%}
+ .ygSpot span{padding:6px 8px;font-size:12px}
+ .ygDuo{top:59%;left:16%}
+ .ygSpot[data-act="ygGo:1"].current{margin-top:-3%}
+ .ygShell .ygHead h2{font-size:15px}
+ .ygHead .row .chip{padding:6px 10px}
+}
+@media(max-width:355px){
+ .kitRow b{font-size:13.5px;letter-spacing:0}
+ .kitRow strong{font-size:11px}
+ .ygHead{justify-content:center}
+ .ygHead .row{margin:0}
+ .ygFoot>button:first-child{font-size:14px}
+}

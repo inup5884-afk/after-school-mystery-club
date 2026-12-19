@@ -83,6 +83,7 @@ const Yard=(()=>{
   return '掲示板の学園新聞で思い出を振り返ろう';
  }
  function sprite(n,dir=2){
+  if(n<2)return Players.figure(n,'idle',[0,3,2,1][dir]);
   const who=n===2?'トキ':n===3?'子猫':cast[n];
   return `<i role="img" aria-label="${who}" class="ygSprite" style="background-image:url(assets/${['solWalk','serenaWalk','tokiWalk','kitWalk'][n]}.webp);background-position-x:${[2,1,0,3][dir]*100/3}%"></i>`;
  }
@@ -108,18 +109,23 @@ const Yard=(()=>{
   const light=y.mode===1?Array.from({length:14},(_,i)=>`<i style="${at([15+i*41%74,32+i*17%55])};animation-delay:-${i*.33}s"></i>`).join(''):'';
   const trail=!y.cat&&y.step<S.paws.length&&!y.mode&&!y.chase?`<button class="ygTrack" aria-label="光る足跡 ${y.step+1}" style="${at(S.route[S.paws[y.step]])}" data-act="ygFoot">${icon('paw')}</button>`:'';
   const cursor=at(S.route[y.node]);
+  const free=!y.mode&&!y.chase;
+  const friends=y.cat?[0,1]:free?[1-y.lead]:[];
+  const wander=friends.map(n=>`<button data-act="ygVisit:${n}" data-friend="${n}" class="ygFriend friend${n}" aria-label="${cast[n]}と話す">${sprite(n)}<small>${cast[n]}</small></button>`).join('');
+  const stray=free&&!y.cat&&y.step<S.paws.length?bt('ygBloom',sprite(3),'','ygStray'):'';
   const pet=!y.cat&&y.step===S.paws.length?`<div class="ygKit" style="${cursor}">${sprite(3,y.dir)}</div>`:'';
   draw(null,`<section class="ygShell ${y.cat?'catPlay':''} m${y.mode} season${y.season}">${header()}
    <div class="ygField" tabindex="0" aria-label="中庭を移動。行き先を選択、矢印キーで移動、決定で調べる">
     <img alt="${era[y.mode]}の中庭" src="assets/${y.mode===1?'vesper':'garden'}.webp" draggable="false">
     <div class="ygLight" style="--x:${S.route[y.node][0]}%;--y:${S.route[y.node][1]}%">${light}</div>
-    ${spots}${trail}${y.cat?[0,1].map(i=>bt('ygVisit:'+i,sprite(i)+'<small>'+cast[i]+'</small>','','ygFriend friend'+i)).join(''):''}${pet}<div class="ygWalker" style="${cursor}">${sprite(y.cat?3:y.mode===2?2:y.lead,y.dir)}</div>
+    ${spots}${trail}${wander}${stray}${pet}<div class="ygWalker" style="${cursor}">${sprite(y.cat?3:y.mode===2?2:y.lead,y.dir)}</div>
     ${!y.cat&&!y.mode&&!y.chase&&y.node!==3?`<button class="ygDuo" aria-label="ベンチで話を聞く" data-act="ygGo:3">${S.pairs[count()%4].ids.map(face).join('')}</button>`:''}
    </div>
+   ${free||y.cat?`<div class="ygStroll">${chip('ygBloom',season()+'の寄り道','paw')}${chip('ygSalon','部室へ','home')}${chip('ygLinks','相関図','heart')}</div>`:''}
    <div class="ygFoot"><button data-act="${y.cat?'ygKitClue':y.chase?'ygOrder':'ygGuide'}">${icon(y.chase?'lens':'book')}<span>${goal()}</span></button>
    ${y.cat?(y.bell.files[y.cat.id].found.length===4?chip('blReturn','事件に戻る'):chip('ygKitClue','肉球メモ')):y.mode?chip('ygDay','昼に戻る'):y.chase?chip('ygOrder','予告状'):chip('ygCats','猫モード','paw')}
    ${gold('ygCheck',y.node<8?'調べる':'見回す','lens')}</div></section>`,'grounds ygbg');
-  const field=$('.ygField');
+  const field=$('.ygField');Players.yard(field,y);
   field.addEventListener('click',e=>{
    if(e.target.closest('button'))return;
    const rect=field.getBoundingClientRect(),x=(e.clientX-rect.left)*100/rect.width,z=(e.clientY-rect.top)*100/rect.height;
@@ -139,7 +145,8 @@ const Yard=(()=>{
   for(const next of S.path(y.node,n)){
    const [x,z]=S.route[next],[a,b]=S.route[y.node],dx=x-a,dy=z-b;
    y.dir=Math.abs(dx)>Math.abs(dy)?dx>0?3:1:dy>0?2:0;
-   el.innerHTML=sprite(y.cat?3:y.mode===2?2:y.lead,y.dir);
+   if(y.cat||y.mode===2)el.innerHTML=sprite(y.cat?3:2,y.dir);
+   else Players.pose(el,S.path(y.node,n).length>1?'run':'walk',[0,3,2,1][y.dir]);
    const to={left:x+'%',top:z+'%'};
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     orchestra.cue('step');
@@ -304,7 +311,19 @@ const Yard=(()=>{
  }
  async function visit(i){
   await travel(i===0?11:12,false);
-  if(on()&&Bell.field()&&!pop.open&&!busy)Bell.visit(i);
+  if(!on()||!$('.ygField')||busy||pop.open)return;
+  const friend=$('.ygFriend[data-friend="'+i+'"]');
+  if(Bell.field()){
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const atArrival=serial;
+    await new Promise(r=>setTimeout(r,420));
+    if(!on()||atArrival!==serial||busy||pop.open)return;
+   }
+   Bell.visit(i);
+  }else if(friend){
+   ClubRoom.pat(i);
+   modal(cast[i]+'と中庭で',`<div class="item">${face(i)}<span>${i?'「さっきから、ベルが同じ場所に何度も戻ってるの。二人で見に行こうよ」':'「ベルを呼ぶときは、しゃがんで待ってみて。目を合わせてくれたら、捜査開始だ」'}</span></div>`+options(gold('ygBloom',season()+'の寄り道へ','paw')+chip('close','中庭へ')));
+  }
  }
  function check(){
   const i=y.node;
@@ -381,6 +400,9 @@ const Yard=(()=>{
    case 'ygHow':modal('噴水の下の階段',detail('本編の部室か学園マップから中庭へ入ると、ここから地下迷路へ降りられます。見つけた宝箱は古井戸の印になります。')+options(chip('close','戻る')));break;
    case 'ygSolve':solve(i);break;
    case 'ygCats':case 'ygKit':case 'ygKitClue':case 'ygHuman':Bell.act(a,i);break;
+   case 'ygSalon':ClubRoom.open('room');break;
+   case 'ygLinks':ClubRoom.open('links');break;
+   case 'ygBloom':ClubRoom.open('season',y.season);break;
    case 'ygVisit':visit(i);break;
    case 'ygKitPhoto':modal('小さな探偵に、ありがとう',friendsPic(5)+detail('肩から肩へ、ぼくは飛ぶ。二人の間の距離が、こんなに短くなっていたのを、ぼくだけが知ってる。')+options(gold('close','中庭へ')));break;
   }
@@ -395,5 +417,5 @@ const Yard=(()=>{
   else if(e.code==='KeyX'||(['Enter',' '].includes(e.key)&&!e.target.closest('button'))){e.preventDefault();check()}
  });
  window.addEventListener('pagehide',()=>{if(on())storeState()});
- return {act,start,track,snapshot,caption};
+ return {act,start,track,snapshot,caption,repaint:paint,progress:load};
 })();

@@ -17,7 +17,7 @@ const {places,points,step,route,length,sites,seasons,sights,seasonFor}=Campus;
  const labels=[[14,17],[50,15],[85,18],[15,55],[50,42],[85,57]];
  let inMotion=false,journey=0;
  function hero(){
-  return `<div class="walker" style="${xy(g.walk.node)}" aria-label="${cast[g.lead]}の現在地">${Burrow.mini()}</div>`;
+  return `<div class="walker" style="${xy(g.walk.node)}" aria-label="${cast[g.lead]}の現在地">${Players.figure(g.lead,'wave')}</div>`;
  }
  function goal(){
   const q=season();
@@ -69,7 +69,7 @@ function show(){
    <div class="photoGoal"><button type="button" data-act="campBook"><b>${icon('book')} ${q.title}</b><span>${goal()}</span></button></div>
    <footer class="campDock">${dock()}</footer>
   </section>`,'grounds');
-  const board=$('.boardwalk');
+  const board=$('.boardwalk');Players.mount(board);
   board.addEventListener('click',e=>{
    if(e.target.closest('button')||inMotion)return;
    const box=board.getBoundingClientRect(),x=(e.clientX-box.left)*1000/box.width,y=(e.clientY-box.top)*625/box.height;
@@ -102,7 +102,7 @@ function show(){
   for(const j of path){
    const [a,b]=points[j],ends={left:a/10+'%',top:b/6.25+'%'};
    const dx=a-points[n][0],dy=b-points[n][1];
-   walker.innerHTML=Burrow.mini(Math.abs(dx)>Math.abs(dy)?(dx>0?3:1):(dy>0?2:0));
+   Players.pose(walker,manual?'walk':'run',Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));
    if(!reduced){
     const anim=walker.animate([{},ends],{duration:Math.max(125,length(n,j)*(manual?1.9:1.42)),easing:'linear'});
     await anim.finished.catch(()=>{});
@@ -110,7 +110,7 @@ function show(){
    if(id!==journey||!shown()||!walker.isConnected)return;
    Object.assign(walker.style,ends);n=j;
   }
-  walker.classList.remove('moving');line.removeAttribute('points');dock.classList.remove('travelling');
+  Players.pose(walker,manual?'idle':'wave');walker.classList.remove('moving');line.removeAttribute('points');dock.classList.remove('travelling');
   inMotion=false;land(to,manual);
  }
  function arrow(i){

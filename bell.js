@@ -113,10 +113,11 @@ const Bell=(()=>{
    buttons(gold('blPlay:'+i,i?'手の中で丸まる':'膝に飛び乗る','heart')+(target?chip('ygGo:'+target[0],senses[target[1]]+'　›'):'')+chip('blCuddle:'+i,petting[i][(y.strokes?.[i]||0)%2][0])+chip('close','離れる')));
  }
  function play(i,cuddle=false){
+  ClubRoom.pat(i);ClubRoom.pat(2);
   const treat=petting[i][(y.strokes?.[i]||0)%2];
   if(!f.visits.includes(i))f.visits.push(i);
   y.strokes??=[0,0];y.strokes[i]++;api.save();orchestra.cue('purr');
-  modal(cast[i]+'とぼく',art(id,7)+`<p class="leadline">${cuddle?treat[1]+'　'+treat[2]:B.visits[id][i]}</p>`+buttons(chip('close','中庭へ')));
+  modal(cast[i]+'とぼく',ClubRoom.art(i?0:1)+`<p class="leadline">${cuddle?treat[1]+'　'+treat[2]:B.visits[id][i]}</p>`+buttons(chip('close','中庭へ')));
  }
  const tunes=['ド','ミ','ソ'],tone=[523,659,784],pictures=['鈴','椅子','昼寝','足跡'];
  function mirrors(m){
@@ -205,7 +206,7 @@ const Bell=(()=>{
    <div class="blPair"><div class="blFrame">
    <div class="blPicture${extra?' seek':''}">${art(id,k)}${p==='reply'?'<b class="blFlash">そこだ、にゃっ！</b>':p==='found'&&!j?'<b class="blFlash">見つけた！</b>':''}${extra||bt('blZoom:'+k,'拡大','lens','blMagnify')}</div></div>
    <div class="blPage"><div class="blOver"><span>${finale?'一周年':labels[p]}</span><i></i>${progress}</div>
-    <h2>${heading}</h2><p aria-live="polite">${text}</p>${sub?`<strong>${sub}</strong>`:''}
+    <h2>${heading.startsWith('ソル')||heading.startsWith('セレナ')?Players.expression(heading.startsWith('セレナ')?1:0,text,p==='proof'?2:undefined):''}${heading}</h2><p aria-live="polite">${text}</p>${sub?`<strong>${sub}</strong>`:''}
     ${caption?`<small class="blWarn" role="status">${caption}</small>`:''}${f.hint&&hint?`<small>${hint}</small>`:''}
     ${controls}</div></div>
    <footer>${icon('paw')}${finale?'猫の目探偵団':p==='intro'?c.tag:c.question}</footer></section>`,'blBackdrop');
